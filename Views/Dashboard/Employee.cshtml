@@ -1,0 +1,56 @@
+@{
+    var stats = (Dictionary<string, object>)Model;
+}
+
+<div class="dashboard-container">
+    <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Welcome to Employee Dashboard</p>
+    </div>
+
+    <div class="stats-grid">
+        <!-- Leave Balance -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #a52a3a, #c8364a);">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["LeaveBalance"]</h3>
+                <p>Leave Balance</p>
+            </div>
+        </div>
+
+        <!-- Attendance This Month -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #2d5a3d, #4a7c59);">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@Math.Round((decimal)stats["AttendanceThisMonth"], 1)%</h3>
+                <p>Attendance This Month</p>
+            </div>
+        </div>
+
+        <!-- Pending Requests -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #7a5c3a, #a07c45);">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["PendingRequests"]</h3>
+                <p>Pending Leave Requests</p>
+            </div>
+        </div>
+
+        <!-- Check-in Status -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #3d6d7c, #5a9aab);">
+                <i class="fas fa-sign-in-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["CheckInStatus"]</h3>
+                <p>Today's Status</p>
+            </div>
+        </div>
+    </div>
+</div>

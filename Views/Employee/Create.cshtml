@@ -1,0 +1,979 @@
+﻿@{
+    ViewData["Title"] = "Employee Onboarding";
+}
+
+<style>
+    .onboarding-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .onboarding-card {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        border: 1px solid var(--border-color);
+        margin-bottom: 30px;
+    }
+
+    /* Progress Steps */
+    .progress-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 40px;
+        position: relative;
+    }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border-color);
+            z-index: 1;
+        }
+
+    .progress-line {
+        position: absolute;
+        top: 20px;
+        left: 0;
+        height: 2px;
+        background: var(--primary-color);
+        transition: width 0.3s;
+        z-index: 2;
+    }
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 3;
+        flex: 1;
+    }
+
+    .step-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--white);
+        border: 2px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: var(--text-secondary);
+        transition: all 0.3s;
+        margin-bottom: 8px;
+    }
+
+    .step.active .step-number {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: var(--white);
+    }
+
+    .step.completed .step-number {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: var(--white);
+    }
+
+    .step-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-align: center;
+    }
+
+    .step.active .step-label {
+        color: var(--primary-color);
+    }
+
+    /* Form Sections */
+    .form-section {
+        display: none;
+    }
+
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-label);
+        margin-bottom: 8px;
+        font-size: 14px;
+        display: block;
+    }
+
+        .form-label.required::after {
+            content: ' *';
+            color: #dc2626;
+        }
+
+    .form-control, .form-select {
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px 15px;
+        width: 100%;
+        font-size: 14px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--focus-ring);
+            outline: none;
+        }
+
+    .input-group {
+        position: relative;
+    }
+
+        .input-group .form-control {
+            padding-right: 40px;
+        }
+
+    .input-group-icon {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--icon-color);
+        cursor: pointer;
+    }
+
+    /* Buttons */
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 2px solid var(--border-color);
+    }
+
+    .btn-secondary {
+        background: var(--white);
+        border: 2px solid var(--border-color);
+        color: var(--text-label);
+    }
+
+    .btn-secondary:hover {
+        background: var(--white);
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .leave-balance-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    .leave-balance-table th,
+    .leave-balance-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-color);
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .leave-balance-table thead th {
+        background-color: var(--bg-gradient-1);
+        font-size: 13px;
+        text-transform: uppercase;
+    }
+
+    .leave-balance-empty {
+        padding: 12px 0;
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    @@media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .progress-steps {
+            overflow-x: auto;
+        }
+
+        .step-label {
+            font-size: 10px;
+        }
+    }
+</style>
+
+<div class="onboarding-container">
+    <div class="onboarding-card">
+        <!-- Progress Steps -->
+        <div class="progress-steps">
+            <div class="progress-line" id="progressLine"></div>
+            <div class="step active" data-step="1">
+                <div class="step-number">1</div>
+                <div class="step-label">User Credentials</div>
+            </div>
+            <div class="step" data-step="2">
+                <div class="step-number">2</div>
+                <div class="step-label">Personal Info</div>
+            </div>
+            <div class="step" data-step="3">
+                <div class="step-number">3</div>
+                <div class="step-label">Employment</div>
+            </div>
+            <div class="step" data-step="4">
+                <div class="step-number">4</div>
+                <div class="step-label">Salary Structure</div>
+            </div>
+            <div class="step" data-step="5">
+                <div class="step-number">5</div>
+                <div class="step-label">Leave Balance</div>
+            </div>
+        </div>
+
+        <form id="onboardingForm">
+            <!-- Step 1: User Credentials -->
+            <div class="form-section active" data-section="1">
+                <h3 class="section-title">User Credentials</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username" class="form-label required">Username</label>
+                        <input type="text" class="form-control" id="username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="roleId" class="form-label required">Role</label>
+                        <select class="form-select" id="roleId" required>
+                            <option value="">Select Role</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password" class="form-label required">Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" required>
+                            <i class="fas fa-eye input-group-icon" id="togglePassword"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label required">Confirm Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="confirmPassword" required>
+                            <i class="fas fa-eye input-group-icon" id="toggleConfirmPassword"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Personal Information -->
+            <div class="form-section" data-section="2">
+                <h3 class="section-title">Personal Information</h3>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="name" class="form-label required">Full Name</label>
+                        <input type="text" class="form-control" id="name" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email" class="form-label required">Email</label>
+                        <input type="email" class="form-control" id="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="phone">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Employment Details -->
+            <div class="form-section" data-section="3">
+                <h3 class="section-title">Employment Details</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="departmentId" class="form-label required">Department</label>
+                        <select class="form-select" id="departmentId" required>
+                            <option value="">Select Department</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="designationId" class="form-label required">Designation</label>
+                        <select class="form-select" id="designationId" required disabled>
+                            <option value="">Select Department First</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reportingManagerId" class="form-label">Reporting Manager</label>
+                        <select class="form-select" id="reportingManagerId">
+                            <option value="">Select Manager</option>
+                        </select>
+                        <div class="form-text" id="managerHelp" style="display: none;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employmentType" class="form-label">Employment Type</label>
+                        <select class="form-select" id="employmentType">
+                            <option value="">Select Type</option>
+                            <option value="Permanent">Permanent</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Temporary">Temporary</option>
+                            <option value="Intern">Intern</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="joiningDate" class="form-label">Joining Date</label>
+                        <input type="date" class="form-control" id="joiningDate">
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Step 4: Salary Structure & Documents -->
+            <div class="form-section" data-section="4">
+                <h3 class="section-title">Salary Structure & Documents</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="basic" class="form-label required">Basic</label>
+                        <input type="number" class="form-control" id="basic" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hra" class="form-label required">HRA</label>
+                        <input type="number" class="form-control" id="hra" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="da" class="form-label required">DA</label>
+                        <input type="number" class="form-control" id="da" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="otherAllowance" class="form-label required">Other Allowance</label>
+                        <input type="number" class="form-control" id="otherAllowance" step="0.01" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="effectiveFrom" class="form-label required">Effective From</label>
+                        <input type="date" class="form-control" id="effectiveFrom" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="effectiveTo" class="form-label">Effective To</label>
+                        <input type="date" class="form-control" id="effectiveTo">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <div class="form-check" style="margin-top: 32px;">
+                            <input class="form-check-input" type="checkbox" id="isActive" checked>
+                            <label class="form-check-label" for="isActive">
+                                Mark as Active (only one row can be active)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="panNumber" class="form-label">PAN Number</label>
+                        <input type="text" class="form-control" id="panNumber" maxlength="10">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="aadhaarNumber" class="form-label">Aadhaar Number</label>
+                        <input type="text" class="form-control" id="aadhaarNumber" maxlength="12">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bankName" class="form-label">Bank Name</label>
+                        <input type="text" class="form-control" id="bankName">
+                    </div>
+                    <div class="form-group">
+                        <label for="bankAccountNumber" class="form-label">Bank Account Number</label>
+                        <input type="text" class="form-control" id="bankAccountNumber">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ifsc" class="form-label">IFSC</label>
+                        <input type="text" class="form-control" id="ifsc" maxlength="11">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5: Leave Balance -->
+            <div class="form-section" data-section="5">
+                <h3 class="section-title">Leave Balance</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="leaveFinancialYear" class="form-label required">Financial Year</label>
+                        <select class="form-select" id="leaveFinancialYear" required>
+                            <option value="">Select Financial Year</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <table class="leave-balance-table" id="leaveBalanceTable">
+                        <thead>
+                            <tr>
+                                <th>Leave Type</th>
+                                <th style="width: 220px;">Allocated</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaveBalanceTableBody"></tbody>
+                    </table>
+                    <div id="leaveBalanceEmpty" class="leave-balance-empty" style="display: none;">
+                        No active leave balance settings found for the selected year.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="prevBtn" style="display: none;">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <div></div>
+                <button type="button" class="btn btn-primary" id="nextBtn">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+                <button type="button" class="btn btn-primary" id="submitBtn" style="display: none;">
+                    <i class="fas fa-check"></i> Complete Onboarding
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+        let dropdownData = {};
+        let leaveBalanceRows = [];
+
+        $(document).ready(function() {
+            loadDropdowns();
+            loadLeaveBalanceYears();
+            updateProgress();
+
+            // Department change - load designations
+            $('#departmentId').change(function() {
+                const departmentId = $(this).val();
+                if (departmentId) {
+                    loadDesignations(departmentId);
+                } else {
+                    $('#designationId').html('<option value="">Select Department First</option>').prop('disabled', true);
+                }
+            });
+
+            // Role change - load managers
+            $('#roleId').change(function() {
+                const roleId = $(this).val();
+                if (roleId) {
+                    loadManagers(roleId);
+                } else {
+                    $('#reportingManagerId').html('<option value="">Select Manager</option>');
+                    $('#managerHelp').hide();
+                }
+            });
+
+            // Next button
+            $('#nextBtn').click(function() {
+                if (validateCurrentStep()) {
+                    if (currentStep < totalSteps) {
+                        currentStep++;
+                        showStep(currentStep);
+                        updateProgress();
+                    }
+                }
+            });
+
+            // Previous button
+            $('#prevBtn').click(function() {
+                if (currentStep > 1) {
+                    currentStep--;
+                    showStep(currentStep);
+                    updateProgress();
+                }
+            });
+
+            // Submit button
+            $('#submitBtn').click(function() {
+                if (validateCurrentStep()) {
+                    submitForm();
+                }
+            });
+
+            $('#joiningDate').change(function() {
+                syncEffectiveFrom();
+            });
+
+            // Password toggle
+            $('#togglePassword').click(function() {
+                togglePasswordVisibility('password', this);
+            });
+
+            $('#toggleConfirmPassword').click(function() {
+                togglePasswordVisibility('confirmPassword', this);
+            });
+
+            $('#leaveFinancialYear').change(function() {
+                const year = $(this).val();
+                if (year) {
+                    loadLeaveBalanceDefaults(year);
+                } else {
+                    renderLeaveBalanceRows([]);
+                }
+            });
+        });
+
+        function loadDropdowns() {
+            $.get('/api/EmployeeApi/getdropdowns', function(response) {
+                if (response.success) {
+                    dropdownData = response.data;
+
+                    // Populate roles (excluding HR Admin)
+                    response.data.roles.forEach(role => {
+                        $('#roleId').append(`<option value="${role.id}">${role.name}</option>`);
+                    });
+
+                    // Populate departments
+                    response.data.departments.forEach(dept => {
+                        $('#departmentId').append(`<option value="${dept.id}">${dept.name}</option>`);
+                    });
+                }
+            }).fail(function() {
+                iziToast.error({ title: 'Error', message: 'Failed to load dropdown data' });
+            });
+        }
+
+        function loadDesignations(departmentId) {
+            $('#designationId').html('<option value="">Loading...</option>').prop('disabled', true);
+
+            $.get('/api/EmployeeApi/getdesignations/' + departmentId, function(response) {
+                $('#designationId').html('<option value="">Select Designation</option>');
+
+                if (response.success && response.data.length > 0) {
+                    response.data.forEach(desig => {
+                        $('#designationId').append(`<option value="${desig.id}">${desig.name}</option>`);
+                    });
+                    $('#designationId').prop('disabled', false);
+                } else {
+                    $('#designationId').html('<option value="">No designations available</option>');
+                    iziToast.info({
+                        title: 'Info',
+                        message: 'No designations found for this department',
+                        timeout: 3000
+                    });
+                }
+            }).fail(function() {
+                $('#designationId').html('<option value="">Error loading designations</option>');
+                iziToast.error({ title: 'Error', message: 'Failed to load designations' });
+            });
+        }
+
+        function loadManagers(roleId) {
+            $('#reportingManagerId').html('<option value="">Loading...</option>');
+            $('#managerHelp').hide();
+
+            $.get('/api/EmployeeApi/getmanagers/' + roleId, function(response) {
+                $('#reportingManagerId').html('<option value="">Select Manager</option>');
+
+                if (response.success && response.data.length > 0) {
+                    response.data.forEach(manager => {
+                        $('#reportingManagerId').append(
+                            `<option value="${manager.id}">${manager.name} (${manager.role})</option>`
+                        );
+                    });
+
+                    // Auto-select if only one option (HR Manager -> HR Admin case)
+                    if (response.data.length === 1) {
+                        $('#reportingManagerId').val(response.data[0].id);
+
+                        const selectedRole = $('#roleId option:selected').text();
+                        if (selectedRole === 'HR Manager') {
+                            $('#managerHelp').text('HR Manager will report to HR Admin').show();
+                        }
+                    } else {
+                        const selectedRole = $('#roleId option:selected').text();
+                        if (selectedRole === 'Team Manager') {
+                            $('#managerHelp').text('Select HR Manager (Required)').show();
+                        } else if (selectedRole === 'Employee') {
+                            $('#managerHelp').text('Select Team Manager or HR Manager (Optional - defaults to HR Admin)').show();
+                        }
+                    }
+                } else {
+                    $('#reportingManagerId').html('<option value="">No managers available</option>');
+                }
+            }).fail(function() {
+                $('#reportingManagerId').html('<option value="">Error loading managers</option>');
+                iziToast.error({ title: 'Error', message: 'Failed to load managers' });
+            });
+        }
+
+        function showStep(step) {
+            $('.form-section').removeClass('active');
+            $(`.form-section[data-section="${step}"]`).addClass('active');
+            if (step === 4) {
+                syncEffectiveFrom();
+            }
+        }
+
+        function updateProgress() {
+            $('.step').removeClass('active completed');
+            $('.step').each(function() {
+                const stepNum = parseInt($(this).data('step'));
+                if (stepNum < currentStep) {
+                    $(this).addClass('completed');
+                } else if (stepNum === currentStep) {
+                    $(this).addClass('active');
+                }
+            });
+
+            const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            $('#progressLine').css('width', progress + '%');
+
+            if (currentStep === 1) {
+                $('#prevBtn').hide();
+                $('#nextBtn').show();
+                $('#submitBtn').hide();
+            } else if (currentStep === totalSteps) {
+                $('#prevBtn').show();
+                $('#nextBtn').hide();
+                $('#submitBtn').show();
+            } else {
+                $('#prevBtn').show();
+                $('#nextBtn').show();
+                $('#submitBtn').hide();
+            }
+        }
+
+        function validateCurrentStep() {
+            let isValid = true;
+            const currentSection = $(`.form-section[data-section="${currentStep}"]`);
+
+            currentSection.find('[required]').each(function() {
+                if (!$(this).val()) {
+                    isValid = false;
+                    $(this).addClass('is-invalid');
+                    iziToast.warning({
+                        title: 'Validation',
+                        message: 'Please fill all required fields'
+                    });
+                    return false;
+                } else {
+                    $(this).removeClass('is-invalid');
+                }
+            });
+
+            // Step 1 validation
+            if (currentStep === 1) {
+                const password = $('#password').val();
+                const confirmPassword = $('#confirmPassword').val();
+
+                if (password !== confirmPassword) {
+                    iziToast.warning({
+                        title: 'Validation',
+                        message: 'Passwords do not match'
+                    });
+                    return false;
+                }
+
+                if (password.length < 6) {
+                    iziToast.warning({
+                        title: 'Validation',
+                        message: 'Password must be at least 6 characters'
+                    });
+                    return false;
+                }
+            }
+
+            // Step 3 validation - Check reporting manager for Team Manager
+            if (currentStep === 3) {
+                const selectedRole = $('#roleId option:selected').text();
+                const reportingManager = $('#reportingManagerId').val();
+
+                if (selectedRole === 'Team Manager' && !reportingManager) {
+                    iziToast.warning({
+                        title: 'Validation',
+                        message: 'Reporting Manager (HR Manager) is required for Team Manager'
+                    });
+                    return false;
+                }
+            }
+
+            if (currentStep === 4) {
+                const from = $('#effectiveFrom').val();
+                const to = $('#effectiveTo').val();
+                if (from && to && new Date(to) < new Date(from)) {
+                    iziToast.warning({
+                        title: 'Validation',
+                        message: 'Effective To cannot be before Effective From'
+                    });
+                    return false;
+                }
+            }
+
+            if (currentStep === 5) {
+                const year = $('#leaveFinancialYear').val();
+                if (!year) {
+                    iziToast.warning({
+                        title: 'Validation',
+                        message: 'Please select financial year'
+                    });
+                    return false;
+                }
+
+                const allocations = collectLeaveBalances();
+                if (allocations.length === 0) {
+                    iziToast.warning({
+                        title: 'Validation',
+                        message: 'No leave balance rows available'
+                    });
+                    return false;
+                }
+            }
+
+            return isValid;
+        }
+
+        function togglePasswordVisibility(fieldId, icon) {
+            const field = $('#' + fieldId);
+            const type = field.attr('type') === 'password' ? 'text' : 'password';
+            field.attr('type', type);
+            $(icon).toggleClass('fa-eye fa-eye-slash');
+        }
+
+        function submitForm() {
+            const leaveBalances = collectLeaveBalances();
+            const data = {
+                username: $('#username').val(),
+                password: $('#password').val(),
+                roleId: parseInt($('#roleId').val()),
+                name: $('#name').val(),
+                email: $('#email').val(),
+                phone: $('#phone').val(),
+                departmentId: parseInt($('#departmentId').val()),
+                designationId: parseInt($('#designationId').val()),
+                reportingManagerId: $('#reportingManagerId').val() || null,
+                joiningDate: $('#joiningDate').val() || null,
+                employmentType: $('#employmentType').val(),
+                basic: parseFloat($('#basic').val()),
+                hra: parseFloat($('#hra').val()),
+                da: parseFloat($('#da').val()),
+                otherAllowance: parseFloat($('#otherAllowance').val()),
+                effectiveFrom: $('#effectiveFrom').val(),
+                effectiveTo: $('#effectiveTo').val() || null,
+                isActive: $('#isActive').is(':checked'),
+                panNumber: $('#panNumber').val(),
+                aadhaarNumber: $('#aadhaarNumber').val(),
+                bankAccountNumber: $('#bankAccountNumber').val(),
+                bankName: $('#bankName').val(),
+                ifsc: $('#ifsc').val(),
+                leaveBalances: leaveBalances
+            };
+
+            const submitBtn = $('#submitBtn')[0];
+            disableButton(submitBtn, 'Processing...');
+
+            $.ajax({
+                url: '/api/EmployeeApi/create',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    if (response.success) {
+                        iziToast.success({
+                            title: 'Success',
+                            message: response.message
+                        });
+                        setTimeout(() => {
+                            window.location.href = '@Url.Action("Index", "Employee")';
+                        }, 1500);
+                    } else {
+                        iziToast.error({
+                            title: 'Error',
+                            message: response.message
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    let message = 'An error occurred during onboarding';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        message = xhr.responseJSON.message;
+                    }
+                    iziToast.error({
+                        title: 'Error',
+                        message: message
+                    });
+                },
+                complete: function() {
+                    enableButton(submitBtn);
+                }
+            });
+        }
+
+        function loadLeaveBalanceYears() {
+            $('#leaveFinancialYear').html('<option value="">Loading...</option>');
+            $.get('/api/EmployeeApi/leave-balance-years', function(response) {
+                $('#leaveFinancialYear').html('<option value="">Select Financial Year</option>');
+                if (response.success && response.data.length > 0) {
+                    response.data.forEach(year => {
+                        $('#leaveFinancialYear').append(`<option value="${year}">${year}</option>`);
+                    });
+                    $('#leaveFinancialYear').val(response.data[0]).trigger('change');
+                } else {
+                    $('#leaveBalanceEmpty').show();
+                    $('#leaveBalanceTable').hide();
+                }
+            }).fail(function() {
+                $('#leaveFinancialYear').html('<option value="">Select Financial Year</option>');
+                iziToast.error({ title: 'Error', message: 'Failed to load leave balance years' });
+            });
+        }
+
+        function loadLeaveBalanceDefaults(financialYear) {
+            $.get('/api/EmployeeApi/leave-balance-defaults', { financialYear: financialYear }, function(response) {
+                if (response.success) {
+                    leaveBalanceRows = response.data || [];
+                    renderLeaveBalanceRows(leaveBalanceRows);
+                }
+            }).fail(function() {
+                iziToast.error({ title: 'Error', message: 'Failed to load leave balance defaults' });
+            });
+        }
+
+        function renderLeaveBalanceRows(rows) {
+            const body = $('#leaveBalanceTableBody');
+            body.empty();
+
+            if (!rows || rows.length === 0) {
+                $('#leaveBalanceTable').hide();
+                $('#leaveBalanceEmpty').show();
+                return;
+            }
+
+            rows.forEach(row => {
+                body.append(`
+                    <tr data-leave-type-id="${row.leaveTypeId}">
+                        <td>${row.leaveTypeName || ''} (${row.leaveTypeCode || ''})</td>
+                        <td>
+                            <input type="number" class="form-control leave-allocated" min="0" step="0.01" value="${row.allocated}">
+                        </td>
+                    </tr>
+                `);
+            });
+
+            $('#leaveBalanceEmpty').hide();
+            $('#leaveBalanceTable').show();
+        }
+
+        function collectLeaveBalances() {
+            const financialYear = $('#leaveFinancialYear').val();
+            const balances = [];
+
+            $('#leaveBalanceTableBody tr').each(function() {
+                const leaveTypeId = $(this).data('leave-type-id');
+                const allocated = parseFloat($(this).find('.leave-allocated').val());
+
+                if (!leaveTypeId || isNaN(allocated) || allocated < 0) {
+                    return;
+                }
+
+                balances.push({
+                    leaveTypeId: leaveTypeId,
+                    openingBalance: allocated,
+                    financialYear: financialYear
+                });
+            });
+
+            return balances;
+        }
+
+        function syncEffectiveFrom() {
+            const effectiveFrom = $('#effectiveFrom');
+            if (effectiveFrom.val()) return;
+
+            const joiningDate = $('#joiningDate').val();
+            if (joiningDate) {
+                effectiveFrom.val(joiningDate);
+            } else {
+                effectiveFrom.val(getToday());
+            }
+        }
+
+        function getToday() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+    </script>
+}

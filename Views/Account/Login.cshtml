@@ -1,0 +1,500 @@
+﻿@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/izitoast/dist/css/iziToast.min.css" />
+    @await Html.PartialAsync("_Favicons")
+    <style>
+        :root {
+            /* Primary Brand Colors */
+            --primary-color: #A52A3A;
+            --primary-dark: #8B2332;
+            --primary-light: #C8364A;
+            /* Background Colors */
+            --bg-gradient-1: #fef5f7;
+            --bg-gradient-2: #fce8ec;
+            --bg-gradient-3: #f9d5dc;
+            /* Text Colors */
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --text-label: #4a5568;
+            /* Border & Input Colors */
+            --border-color: #e2e8f0;
+            --border-light: #cbd5e0;
+            --input-bg: #ffffff;
+            --icon-color: #a0aec0;
+            /* Card Colors */
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(139, 35, 50, 0.1);
+            /* Shadow Colors */
+            --shadow-primary: rgba(139, 35, 50, 0.15);
+            --shadow-hover: rgba(165, 42, 58, 0.4);
+            --shadow-button: rgba(165, 42, 58, 0.3);
+            /* Decorative Elements */
+            --decorative-circle-border: rgba(139, 35, 50, 0.1);
+            --decorative-gradient-1: rgba(165, 42, 58, 0.08);
+            --decorative-gradient-2: rgba(139, 35, 50, 0.06);
+            /* Focus Colors */
+            --focus-ring: rgba(165, 42, 58, 0.1);
+            /* Error Colors */
+            --error-bg-1: #fee;
+            --error-bg-2: #fed;
+            --error-border: #C8364A;
+            --error-text: #8B2332;
+            /* Button Effects */
+            --button-shine: rgba(255, 255, 255, 0.2);
+            /* Divider */
+            --divider-color: rgba(165, 42, 58, 0.2);
+            /* White & Transparent */
+            --white: #ffffff;
+            --transparent: transparent;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 25%, var(--bg-gradient-3) 50%, var(--bg-gradient-2) 75%, var(--bg-gradient-1) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+            body::before {
+                content: '';
+                position: absolute;
+                width: 600px;
+                height: 600px;
+                background: radial-gradient(circle, var(--decorative-gradient-1) 0%, var(--transparent) 70%);
+                border-radius: 50%;
+                top: -300px;
+                right: -200px;
+            }
+
+            body::after {
+                content: '';
+                position: absolute;
+                width: 500px;
+                height: 500px;
+                background: radial-gradient(circle, var(--decorative-gradient-2) 0%, var(--transparent) 70%);
+                border-radius: 50%;
+                bottom: -250px;
+                left: -150px;
+            }
+
+        .decorative-circle {
+            position: absolute;
+            border: 2px solid var(--decorative-circle-border);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .circle-1 {
+            width: 80px;
+            height: 80px;
+            top: 15%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .circle-2 {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 8%;
+            animation-delay: 2s;
+        }
+
+        .circle-3 {
+            width: 60px;
+            height: 60px;
+            bottom: 20%;
+            left: 15%;
+            animation-delay: 4s;
+        }
+
+        @@keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 15px 50px var(--shadow-primary);
+            padding: 40px;
+            border: 1px solid var(--card-border);
+        }
+
+        .login-header {
+            text-align: center;
+        }
+
+            .login-header .logo {
+                width: 60px;
+                height: 60px;
+                background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+                border-radius: 16px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 20px;
+                box-shadow: 0 8px 25px var(--shadow-button);
+                position: relative;
+            }
+
+                .login-header .logo i {
+                    font-size: 36px;
+                    color: var(--white);
+                }
+
+            .login-header h2 {
+                color: var(--text-primary);
+                font-weight: 700;
+                margin-bottom: 8px;
+                font-size: 28px;
+            }
+
+            .login-header p {
+                color: var(--text-secondary);
+                font-size: 14px;
+            }
+
+        .form-group label {
+            display: block;
+            color: var(--text-label);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+            .input-wrapper i {
+                position: absolute;
+                left: 16px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--icon-color);
+                font-size: 17px;
+                transition: color 0.3s;
+            }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background-color: var(--input-bg);
+        }
+
+            .form-control:focus {
+                outline: none;
+                border-color: var(--primary-color);
+                background-color: var(--white);
+                box-shadow: 0 0 0 4px var(--focus-ring);
+            }
+
+        .input-wrapper:has(.form-control:focus) i {
+            color: var(--primary-color);
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .form-check-input {
+            width: 19px;
+            height: 19px;
+            margin-right: 10px;
+            cursor: pointer;
+            border: 2px solid var(--border-light);
+            border-radius: 5px;
+        }
+
+            .form-check-input:checked {
+                background-color: var(--primary-color);
+                border-color: var(--primary-color);
+            }
+
+        .form-check-label {
+            color: var(--text-label);
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            border: none;
+            border-radius: 10px;
+            color: var(--white);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px var(--shadow-button);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .btn-login::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, var(--transparent), var(--button-shine), var(--transparent));
+                transition: left 0.5s;
+            }
+
+            .btn-login:hover::before {
+                left: 100%;
+            }
+
+            .btn-login:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px var(--shadow-hover);
+            }
+
+            .btn-login:disabled {
+                opacity: 0.7;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .alert-error {
+            background: linear-gradient(135deg, var(--error-bg-1) 0%, var(--error-bg-2) 100%);
+            border-left: 4px solid var(--error-border);
+            color: var(--error-text);
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            font-weight: 500;
+        }
+
+            .alert-error i {
+                margin-right: 10px;
+            }
+
+        .footer-links {
+            text-align: center;
+            margin-top: 22px;
+        }
+
+            .footer-links a {
+                color: var(--primary-color);
+                text-decoration: none;
+                font-size: 14px;
+                font-weight: 600;
+                transition: color 0.3s;
+            }
+
+                .footer-links a:hover {
+                    color: var(--primary-dark);
+                    text-decoration: underline;
+                }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, var(--transparent), var(--divider-color), var(--transparent));
+            margin: 25px 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="decorative-circle circle-1"></div>
+    <div class="decorative-circle circle-2"></div>
+    <div class="decorative-circle circle-3"></div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <h2>Welcome Back</h2>
+                <p>Please login to your account</p>
+            </div>
+
+            <div id="errorMessage" class="alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText"></span>
+            </div>
+
+            <form id="loginForm">
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text"
+                               class="form-control"
+                               id="username"
+                               placeholder="Enter your username"
+                               required
+                               autocomplete="username">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password"
+                               class="form-control"
+                               id="password"
+                               placeholder="Enter your password"
+                               required
+                               autocomplete="current-password">
+                    </div>
+                </div>
+
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">
+                        Remember me
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-login" id="loginBtn">
+                    <span id="btnText">Login</span>
+                </button>
+
+                <div class="divider"></div>
+
+                <div class="footer-links">
+                    <a href="#">Forgot password?</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/izitoast/dist/js/iziToast.min.js"></script>
+
+    <script>
+        iziToast.settings({
+            timeout: 3000,
+              resetOnHover: true,
+            position: "topRight",
+            // transitionIn: "fadeInUp",
+            // transitionOut: "fadeOut",
+        transitionIn: 'flipInX',
+        transitionOut: 'flipOutX',
+            close: true,
+            progressBar: true,
+        });
+        $(document).ready(function() {
+            $('#username').focus();
+
+            $('#loginForm').submit(function(e) {
+                e.preventDefault();
+
+                var loginBtn = $('#loginBtn');
+                var btnText = $('#btnText');
+                var errorDiv = $('#errorMessage');
+                var errorText = $('#errorText');
+                var token = $('input[name="__RequestVerificationToken"]').val();
+
+                var loginData = {
+                    username: $('#username').val().trim(),
+                    password: $('#password').val(),
+                    rememberMe: $('#rememberMe').is(':checked'),
+                };
+
+                if (!loginData.username || !loginData.password) {
+                    errorText.text('Please enter both username and password');
+                    errorDiv.fadeIn();
+                    return;
+                }
+
+                loginBtn.prop('disabled', true);
+                btnText.text('Logging in...');
+                errorDiv.fadeOut();
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/login',
+                    contentType: 'application/json',
+                    headers: {
+                        'RequestVerificationToken': token
+                    },
+                    data: JSON.stringify(loginData),
+                    success: function(response) {
+                        if (response.success) {
+                            btnText.html('<i class="fas fa-check-circle"></i> Success!');
+                             iziToast.success({
+                                icon: 'fa-brands fa-chrome', title: 'OK',
+                                message: 'Login successfull, redirecting...'
+                            });
+                            setTimeout(function() {
+                                window.location.href = response.data.url;
+                            }, 3000);
+                        }
+                    },
+                    error: function(xhr) {
+                        var response = xhr.responseJSON;
+                        if (response && response.message) {
+                            errorText.text(response.message);
+                        } else {
+                            errorText.text('An error occurred. Please try again.');
+                        }
+                        errorDiv.fadeIn();
+
+                        loginBtn.prop('disabled', false);
+                        btnText.text('Login');
+                    }
+                });
+            });
+
+            $('#username, #password').on('input', function() {
+                $('#errorMessage').fadeOut();
+            });
+        });
+    </script>
+
+</body>
+</html>

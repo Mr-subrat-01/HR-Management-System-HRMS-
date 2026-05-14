@@ -1,0 +1,67 @@
+@{
+    var stats = (Dictionary<string, object>)Model;
+}
+
+<div class="dashboard-container">
+    <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Welcome to HR Manager Dashboard</p>
+    </div>
+
+    <div class="stats-grid">
+        <!-- Total Employees -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #a52a3a, #c8364a);">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["TotalEmployees"]</h3>
+                <p>Active Employees</p>
+            </div>
+        </div>
+
+        <!-- Pending Leaves -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #7a5c3a, #a07c45);">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["PendingLeaves"]</h3>
+                <p>Pending Approvals</p>
+            </div>
+        </div>
+
+        <!-- Attendance Rate -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #3d6d7c, #5a9aab);">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@Math.Round((decimal)stats["AttendanceRate"], 1)%</h3>
+                <p>This Month's Attendance</p>
+            </div>
+        </div>
+
+        <!-- New Joiners -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #2d5a3d, #4a7c59);">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["NewJoiners"]</h3>
+                <p>New Joiners This Month</p>
+            </div>
+        </div>
+
+        <!-- Check-in Status -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #3d6d7c, #5a9aab);">
+                <i class="fas fa-sign-in-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["CheckInStatus"]</h3>
+                <p>Your Status Today</p>
+            </div>
+        </div>
+    </div>
+</div>

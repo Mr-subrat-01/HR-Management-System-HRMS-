@@ -1,0 +1,347 @@
+﻿@using HRMS.Models.Utils
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HRMS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/izitoast/dist/css/iziToast.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@fancyapps/ui@6.1/dist/fancybox/fancybox.css" />
+    @await RenderSectionAsync("Styles", required: false)
+    @await Html.PartialAsync("_Favicons")
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-building"></i> HRMS</h4>
+            <p>Human Resource Management</p>
+        </div>
+        <nav class="sidebar-menu">
+            <div class="menu-section-title">Main Menu</div>
+            <a href="@Url.Action("Index", "Dashboard")" class="menu-item">
+                <i class="fa-solid fa-grip"></i>
+                <span>Dashboard</span>
+            </a>
+            @if(User.IsInRole(RoleNames.HrAdmin))
+            {
+                <a href="@Url.Action("Index", "Employee")" class="menu-item">
+                    <i class="fas fa-users"></i>
+                    <span>Employees</span>
+                </a>
+            }
+            
+            @if(User.IsInRole(RoleNames.TeamManager) || User.IsInRole(RoleNames.HrManager))
+            {
+                <a href="@Url.Action("MyTeamMembers", "Dashboard")" class="menu-item">
+                    <i class="fas fa-user-friends"></i>
+                    <span>My Team Members</span>
+                </a>
+            }
+            <a href="@Url.Action("Index", "Attendance")" class="menu-item">
+                <i class="fas fa-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+            <a class="menu-item" href="@Url.Action("Calendar", "Holiday")">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Holiday Calendar</span>
+            </a>
+            <a href="@Url.Action("Index", "Leave")" class="menu-item">
+                <i class="fas fa-calendar-times"></i>
+                <span>Leave Management</span>
+            </a>
+            @if (User.IsInRole(RoleNames.HrAdmin) || User.IsInRole(RoleNames.HrManager))
+            {
+                <a href="@Url.Action("Index", "Payroll")" class="menu-item">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Payroll</span>
+                </a>
+            }
+            @if (User.IsInRole(RoleNames.HrAdmin))
+            {
+            <div class="menu-section-title">Administration</div>
+                <a href="@Url.Action("Index", "Department")" class="menu-item">
+                    <i class="fas fa-sitemap"></i>
+                    <span>Departments</span>
+                </a>
+                <a href="@Url.Action("Index", "Designation")" class="menu-item">
+                    <i class="fas fa-tags"></i>
+                    <span>Designation</span>
+                </a>
+                <a href="@Url.Action("Index", "Role")" class="menu-item">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Roles</span>
+                </a>
+                <a href="@Url.Action("Index", "Holiday")" class="menu-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Holidays Management</span>
+                </a>
+                <a href="@Url.Action("LeaveTypes", "Leave")" class="menu-item">
+                    <i class="fas fa-list"></i>
+                    <span>Leave Types</span>
+                </a>
+                <a href="@Url.Action("LeaveBalanceSettings", "Leave")" class="menu-item">
+                    <i class="fas fa-wallet"></i>
+                    <span>Leave Balance Settings</span>
+                </a>
+            }
+            @if (!User.IsInRole(RoleNames.Employee))
+            {
+                <a href="@Url.Action("AllAttendance","Attendance")" class="menu-item">
+                    <i class="fas fa-clock"></i>
+                    <span>All Attendance</span>
+                </a>    
+            }
+            <a href="@Url.Action("WorkflowHistory", "Account")" class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Workflow History</span>
+            </a>
+            @if(User.IsInRole(RoleNames.HrAdmin))
+            {
+                <a href="@Url.Action("Index", "Setting")" class="menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            }
+        </nav>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <header class="top-navbar">
+        <div class="navbar-left">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search...">
+            </div>
+        </div>
+        <div class="navbar-right">
+            <div class="navbar-dropdown">
+                <div class="navbar-icon" id="notificationBtn">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="unread-count">3</span>
+                </div>
+                <div class="dropdown-menu" id="notificationDropdown">
+                    <div class="dropdown-header">
+                        <h6>Notifications</h6>
+                        @* <a href="#" class="mark-all">Mark all read</a> *@
+                    </div>
+                    <div class="dropdown-body" id="recentNotificationList">
+                        @* <a href="#" class="dropdown-item unread">
+                            <div class="item-icon bg-primary">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div class="item-content">
+                                <p><strong>New employee joined</strong></p>
+                                <span class="time">5 minutes ago</span>
+                            </div>
+                        </a>
+                        <a href="#" class="dropdown-item unread">
+                            <div class="item-icon bg-warning">
+                                <i class="fas fa-calendar-times"></i>
+                            </div>
+                            <div class="item-content">
+                                <p><strong>Leave request pending</strong></p>
+                                <span class="time">1 hour ago</span>
+                            </div>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <div class="item-icon bg-success">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="item-content">
+                                <p><strong>Payroll processed</strong></p>
+                                <span class="time">2 hours ago</span>
+                            </div>
+                        </a> *@
+                    </div>
+                    <div class="dropdown-footer" id="all-notification-btn">
+                        <a href="@Url.Action("Index", "Notification")">View all notifications</a>
+                    </div>
+                </div>
+            </div>
+@* 
+            <div class="navbar-dropdown">
+                <div class="navbar-icon" id="messageBtn">
+                    <i class="fas fa-envelope"></i>
+                    <span class="badge">5</span>
+                </div>
+                <div class="dropdown-menu" id="messageDropdown">
+                    <div class="dropdown-header">
+                        <h6>Messages</h6>
+                        <a href="#" class="mark-all">Mark all read</a>
+                    </div>
+                    <div class="dropdown-body">
+                        <a href="#" class="dropdown-item unread">
+                            <div class="item-avatar">JD</div>
+                            <div class="item-content">
+                                <p><strong>John Doe</strong></p>
+                                <span class="message">Can you approve my leave?</span>
+                                <span class="time">2 minutes ago</span>
+                            </div>
+                        </a>
+                        <a href="#" class="dropdown-item unread">
+                            <div class="item-avatar">SM</div>
+                            <div class="item-content">
+                                <p><strong>Sarah Miller</strong></p>
+                                <span class="message">Meeting at 3 PM today</span>
+                                <span class="time">30 minutes ago</span>
+                            </div>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <div class="item-avatar">RJ</div>
+                            <div class="item-content">
+                                <p><strong>Robert Johnson</strong></p>
+                                <span class="message">Thanks for the update!</span>
+                                <span class="time">1 hour ago</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="dropdown-footer">
+                        <a href="@Url.Action("Index", "Messages")">View all messages</a>
+                    </div>
+                </div>
+            </div> *@
+
+            <div class="navbar-dropdown">
+                <div class="user-profile" id="userProfileBtn">
+                    <div class="user-avatar">@(User.Identity.Name?.Substring(0, 2).ToUpper() ?? "AD")</div>
+                    <div class="user-info">
+                        <span class="user-name">@User.Identity.Name</span>
+                        <span class="user-role">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
+                    </div>
+                    <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+                </div>
+                <div class="dropdown-menu dropdown-menu-right" id="userProfileDropdown">
+                    <div class="dropdown-header">
+                        <div class="user-avatar-large">@(User.Identity.Name?.Substring(0, 2).ToUpper() ?? "AD")</div>
+                        <h6>@User.Identity.Name</h6>
+                        <p>@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</p>
+                    </div>
+                    <div class="dropdown-body">
+                        <a href="@Url.Action("Profile", "Account")" class="dropdown-item">
+                            <i class="fas fa-user"></i>
+                            <span>My Profile</span>
+                        </a>
+                        @* <a href="@Url.Action("Settings", "Account")" class="dropdown-item">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </a>
+                        <a href="@Url.Action("MyAttendance", "Attendance")" class="dropdown-item">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>My Attendance</span>
+                        </a>
+                        <a href="@Url.Action("MyLeave", "Leave")" class="dropdown-item">
+                            <i class="fas fa-calendar-times"></i>
+                            <span>My Leave</span>
+                        </a> *@
+                        <a href="@Url.Action("MyPayslips", "Payroll")" class="dropdown-item">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>My Payslips</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <a href="javascript:void(0)" class="navbar-icon text-decoration-none" id="logoutBtn" title="Logout">
+                <i class="fas fa-right-from-bracket"></i>
+            </a>
+        </div>
+
+
+    </header>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>@ViewData["Title"]</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    @if (ViewBag.Breadcrumbs != null)
+                    {
+                        @foreach (var item in (List<BreadcrumbItem>)ViewBag.Breadcrumbs)
+                        {
+                            if (item.IsActive)
+                            {
+                                <li class="breadcrumb-item active" aria-current="page">@item.Text</li>
+                            }
+                            else
+                            {
+                                <li class="breadcrumb-item"><a href="@item.Url">@item.Text</a></li>
+                            }
+                        }
+                    }
+                </ol>
+            </nav>
+
+        </div>
+        @RenderBody()
+    </main>
+
+   @*  <footer class="footer">
+        &copy; 2025 HRMS. All rights reserved.
+    </footer> *@
+    <div class="dropdown-overlay" id="dropdownOverlay"></div>
+    <div id="loader" style="display: none;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 999;">
+            <span class="loader"></span>
+        </div>
+        <div style="position: absolute; inset: 0; background: rgba(255,255,255,0.8); z-index: 998;"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/izitoast/dist/js/iziToast.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@@fancyapps/ui@6.1/dist/fancybox/fancybox.umd.js"></script>
+    <script>
+        $("#logoutBtn").click(function (e) {
+          e.preventDefault();
+
+          iziToast.question({
+            timeout: 20000,
+            close: false,
+            overlay: true,
+            displayMode: "once",
+            id: "question",
+            title: "Logout Confirmation",
+            message: "Are you sure you want to logout?",
+            position: "center",
+            icon: "fas fa-question-circle",
+            backgroundColor: "#fff",
+            titleColor: "#333",
+            messageColor: "#666",
+            buttons: [
+              [
+                "<button><b>Yes, Logout</b></button>",
+                function (instance, toast) {
+                  instance.hide({ transitionOut: "fadeOut" }, toast, "button");
+
+                  iziToast.success({
+                    title: "Logging out",
+                    message: "Please wait...",
+                    timeout: 2000,
+                  });
+
+                  setTimeout(function () {
+                    window.location.href = '@Url.Action("Logout", "Account")';
+                  }, 500);
+                },
+                true,
+              ],
+              [
+                "<button>Cancel</button>",
+                function (instance, toast) {
+                  instance.hide({ transitionOut: "fadeOut" }, toast, "button");
+                },
+              ],
+            ],
+          });
+        });
+    </script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

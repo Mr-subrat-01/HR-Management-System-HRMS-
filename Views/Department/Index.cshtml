@@ -1,0 +1,381 @@
+﻿@{
+    ViewData["Title"] = "Departments";
+}
+
+<style>
+    .department-card {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border-color);
+        margin-bottom: 30px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background-color: var(--bg-gradient-1);
+        color: var(--text-primary);
+        font-weight: 600;
+        padding: 15px 12px;
+        font-size: 13px;
+        text-transform: uppercase;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .table tbody td {
+        /* padding: 15px 12px; */
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .table tbody tr:hover {
+        background-color: var(--bg-gradient-1);
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin: 0 2px;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-edit {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    .btn-delete {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+        color: var(--white);
+    }
+
+    .modal-header .btn-close {
+        filter: brightness(0) invert(1);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-label);
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    .form-control {
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px 15px;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+</style>
+
+<div class="page-actions">
+    <h4>All Departments</h4>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search departments..." autocomplete="off">
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#departmentModal"
+            onclick="openAddModal()">
+            <i class="fas fa-plus"></i>
+            Add Department
+        </button>
+    </div>
+</div>
+
+<div class="department-card">
+    <div class="table-responsive">
+        <table class="table table-hover" id="departmentTable">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">#</th>
+                    <th>Department Name</th>
+                    <th style="text-align: center;">Designations</th>
+                    <th style="text-align: center; width: 120px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="departmentTableBody">
+            </tbody>
+        </table>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <i class="fas fa-folder-open"></i>
+            <h5>No Departments Found</h5>
+            <p>Get started by adding your first department</p>
+        </div>
+
+        <div id="loadingState" class="empty-state">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p style="margin-top: 15px;">Loading departments...</p>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="departmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Add Department</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="departmentForm">
+                    <input type="hidden" id="departmentId" value="0">
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Department Name *</label>
+                        <input type="text" class="form-control" id="name" required maxlength="100"
+                            placeholder="Enter department name">
+                        <div class="form-text">e.g., IT, HR, Finance</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveDepartment()">
+                    <i class="fas fa-save"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let allDepartments = [];
+        let isProcessing = false;
+        $(document).ready(function () {
+            loadDepartments();
+
+            $('#searchInput').on('keyup', function () {
+                filterDepartments($(this).val());
+            });
+
+            $('#name').on('keypress', function (e) {
+                if (e.which === 13) {
+                    e.preventDefault();
+                    saveDepartment();
+                }
+            });
+        });
+
+        function loadDepartments() {
+            $('#loadingState').show();
+            $('#departmentTable').hide();
+            $('#emptyState').hide();
+
+            $.get('/api/DepartmentApi/getall', function (response) {
+                $('#loadingState').hide();
+
+                if (response.success) {
+                    allDepartments = response.data;
+                    renderDepartments(allDepartments);
+                } else {
+                    iziToast.error({ title: 'Error', message: response.message });
+                }
+            }).fail(function () {
+                $('#loadingState').hide();
+                iziToast.error({ title: 'Error', message: 'Failed to load departments' });
+            });
+        }
+
+        function renderDepartments(departments) {
+            let tbody = $('#departmentTableBody');
+            tbody.empty();
+
+            if (departments.length === 0) {
+                $('#departmentTable').hide();
+                $('#emptyState').show();
+                return;
+            }
+
+            $('#departmentTable').show();
+            $('#emptyState').hide();
+
+            departments.forEach((dept, index) => {
+                let designationText = dept.designationCount === 1 ? 'Designation' : 'Designations';
+                let row = `
+                            <tr>
+                                <td><strong>${index + 1}</strong></td>
+                                <td>${dept.departmentName}</td>
+                                <td style="text-align: center;">
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-briefcase"></i> ${dept.designationCount} ${designationText}
+                                    </span>
+                                </td>
+                                <td style="text-align: center; white-space: nowrap;">
+                                    <button class="action-btn btn-edit" onclick="editDepartment(${dept.id})" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn btn-delete" onclick="deleteDepartment(${dept.id})" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                tbody.append(row);
+            });
+        }
+
+        function filterDepartments(searchTerm) {
+            if (!searchTerm) {
+                renderDepartments(allDepartments);
+                return;
+            }
+
+            let filtered = allDepartments.filter(dept =>
+                dept.departmentName.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            renderDepartments(filtered);
+        }
+
+        function openAddModal() {
+            $('#modalTitle').text('Add Department');
+            $('#departmentForm')[0].reset();
+            $('#departmentId').val('0');
+            setTimeout(() => $('#name').focus(), 300);
+        }
+
+        function editDepartment(id) {
+            $.get('/api/DepartmentApi/getbyid/' + id, function (response) {
+                if (response.success) {
+                    let dept = response.data;
+                    $('#modalTitle').text('Edit Department');
+                    $('#departmentId').val(dept.id);
+                    $('#name').val(dept.departmentName);
+
+                    $('#departmentModal').modal('show');
+                    setTimeout(() => $('#name').focus(), 300);
+                } else {
+                    iziToast.error({ title: 'Error', message: response.message });
+                }
+            });
+        }
+
+        function saveDepartment() {
+            if (isProcessing) return;
+            let id = $('#departmentId').val();
+            let name = $('#name').val().trim();
+
+            if (!name) {
+                iziToast.warning({ title: 'Validation', message: 'Please enter department name' });
+                $('#name').focus();
+                return;
+            }
+
+            let data = {
+                id: parseInt(id),
+                departmentName: name
+            };
+            let url = id == '0'
+                ? '/api/DepartmentApi/create'
+                : '/api/DepartmentApi/update';
+            let saveBtn = $('.modal-footer .btn-primary')[0];
+            isProcessing = true;
+            disableButton(saveBtn, id == '0' ? 'Creating...' : 'Updating..');
+            $.ajax({
+                url: url,
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function (response) {
+                    if (response.success) {
+                        iziToast.success({ title: 'Success', message: response.message });
+                        $('#departmentModal').modal('hide');
+                        loadDepartments();
+                    } else {
+                        iziToast.error({ title: 'Error', message: response.message });
+                    }
+                },
+                error: function (err) {
+                    if (err.responseJSON && err.responseJSON.message) {
+                        iziToast.error({ title: 'Error', message: err.responseJSON.message });
+                    } else {
+                        iziToast.error({ title: 'Error', message: 'An error occurred' });
+                    }
+                },
+                complete: function () {
+                    isProcessing = false;
+                    enableButton(saveBtn);
+                }
+            });
+        }
+
+        function deleteDepartment(id) {
+            iziToast.question({
+                timeout: 20000,
+                close: false,
+                overlay: true,
+                displayMode: 'once',
+                id: 'deleteQuestion',
+                zindex: 9999,
+                title: 'Delete Department',
+                message: 'Are you sure you want to delete this department?',
+                position: 'center',
+                buttons: [
+                    ['<button><b>Yes, Delete</b></button>', function (instance, toast) {
+                        instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+
+                        $.ajax({
+                            url: '/api/DepartmentApi/delete/' + id,
+                            type: 'POST',
+                            success: function (response) {
+
+                                if (response.success) {
+                                    iziToast.success({
+                                        title: 'Success',
+                                        message: response.message
+                                    });
+                                    loadDepartments();
+                                }
+                                else {
+                                    iziToast.error({
+                                        title: 'Error',
+                                        message: response.message
+                                    });
+                                }
+                            },
+                            error: function (xhr) {
+                                let json = xhr.responseJSON;
+
+                                iziToast.error({
+                                    title: 'Error',
+                                    message: json ? json.message : "Unexpected error occurred"
+                                });
+                            }
+                        });
+                    }, true],
+                    ['<button>Cancel</button>', function (instance, toast) {
+                        instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+                    }]
+                ]
+            });
+        }
+    </script>
+}

@@ -1,0 +1,662 @@
+﻿<style>
+    .employee-card {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border-color);
+        margin-bottom: 30px;
+    }
+
+    .table-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .page-size-control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .page-size-control select {
+        border: 2px solid var(--border-color);
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 14px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background-color: var(--bg-gradient-1);
+        color: var(--text-primary);
+        font-weight: 600;
+        padding: 15px 12px;
+        font-size: 13px;
+        text-transform: uppercase;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .table tbody td {
+        @* padding: 15px 12px; *@
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .table tbody tr:hover {
+        background-color: var(--bg-gradient-1);
+    }
+
+    .employee-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .employee-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-weight: 700;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .employee-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .employee-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 15px;
+    }
+
+    .employee-email {
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+    .badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .badge-confirmed {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-probation {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-notice {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-dept {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge-active {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-inactive {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-toggle {
+        border: none;
+        cursor: pointer;
+    }
+
+    .badge-toggle:disabled {
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin: 0 2px;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-view {
+        background-color: #dbeafe;
+        color: #1e40af;
+    }
+
+    .btn-edit {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    .btn-delete {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* Pagination Styles */
+    .pagination-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .pagination-info {
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    .pagination {
+        display: flex;
+        gap: 5px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .pagination li {
+        margin: 0;
+    }
+
+    .pagination button {
+        padding: 8px 14px;
+        border: 2px solid var(--border-color);
+        border-radius: 6px;
+        background: var(--white);
+        color: var(--text-label);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .pagination button:hover:not(:disabled) {
+        background-color: var(--bg-gradient-1);
+        border-color: var(--primary-color);
+    }
+
+    .pagination button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .pagination button.active {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+        border-color: var(--primary-color);
+        color: var(--white);
+    }
+
+ 
+
+    @@media (max-width: 768px) {
+        .employee-card {
+            padding: 15px;
+        }
+        .pagination-container {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="page-actions">
+    <h4>All Employees</h4>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search employees...">
+        </div>
+        <button class="btn btn-primary" id="addEmployeeBtn">
+            <i class="fas fa-plus"></i>
+            Add Employee
+        </button>
+    </div>
+</div>
+
+<div class="employee-card">
+    <div class="table-controls">
+        <div class="page-size-control">
+            <label>Show</label>
+            <select id="pageSizeSelect">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+            <label>entries</label>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover" id="employeeTable">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">#</th>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    @* <th>Phone</th> *@
+                    <th>Join Date</th>
+                    <th>Status</th>
+                    <th>Account</th>
+                    <th style="text-align: center; width: 120px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="employeeTableBody">
+                <!-- Data will be loaded here -->
+            </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <i class="fas fa-users"></i>
+            <h5>No Employees Found</h5>
+            <p>Get started by onboarding your first employee</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="empty-state">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p style="margin-top: 15px;">Loading employees...</p>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container" id="paginationContainer" style="display: none;">
+        <div class="pagination-info" id="paginationInfo"></div>
+        <ul class="pagination" id="paginationControls"></ul>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentPage = 1;
+        let pageSize = 10;
+        let searchTerm = '';
+        let totalPages = 1;
+        let searchTimeout;
+
+        $(document).ready(function () {
+            loadEmployees();
+
+            $('#searchInput').on('keyup', function () {
+                clearTimeout(searchTimeout);
+                searchTerm = $(this).val();
+                searchTimeout = setTimeout(() => {
+                    currentPage = 1;
+                    loadEmployees();
+                }, 500); // Debounce search
+            });
+
+            $('#pageSizeSelect').change(function () {
+                pageSize = parseInt($(this).val());
+                currentPage = 1;
+                loadEmployees();
+            });
+
+            $('#addEmployeeBtn').click(function () {
+                window.location.href = '@Url.Action("Create", "Employee")';
+            });
+        });
+
+        function loadEmployees() {
+            $('#loadingState').show();
+            $('#employeeTable').hide();
+            $('#emptyState').hide();
+            $('#paginationContainer').hide();
+
+            $.get('/api/EmployeeApi/GetEmployees', {
+                pageNumber: currentPage,
+                pageSize: pageSize,
+                searchTerm: searchTerm
+            }, function (response) {
+                $('#loadingState').hide();
+
+                if (response.success) {
+                    renderEmployees(response.data.data);
+                    renderPagination(response.data);
+                } else {
+                    iziToast.error({ title: 'Error', message: response.message });
+                }
+            }).fail(function () {
+                $('#loadingState').hide();
+                iziToast.error({ title: 'Error', message: 'Failed to load employees' });
+            });
+        }
+
+        function renderEmployees(employees) {
+            let tbody = $('#employeeTableBody');
+            tbody.empty();
+
+            if (employees.length === 0) {
+                $('#employeeTable').hide();
+                $('#emptyState').show();
+                return;
+            }
+
+            $('#employeeTable').show();
+            $('#emptyState').hide();
+
+            employees.forEach((emp, index) => {
+                let initials = getInitials(emp.name);
+                let statusBadge = getStatusBadge(emp.status);
+                let joinDate = emp.joiningDate ? new Date(emp.joiningDate).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                }) : 'N/A';
+
+                let rowNumber = (currentPage - 1) * pageSize + index + 1;
+                let isProtected = emp.role === 'HR Admin';
+                let accountStatusBadge = getAccountStatusBadge(emp, isProtected);
+                let actionButtons = '';
+                if (isProtected) {
+                    actionButtons = `
+                            <button class="action-btn btn-view" onclick="viewEmployee('${emp.id}')" title="View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="action-btn" style="background-color: #e5e7eb; color: #9ca3af; cursor: not-allowed;" disabled title="Protected">
+                                <i class="fas fa-lock"></i>
+                            </button>
+                        `;
+                } else {
+                    actionButtons = `
+                            <button class="action-btn btn-view" onclick="viewEmployee('${emp.id}')" title="View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="action-btn btn-edit" onclick="editEmployee('${emp.id}')" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn btn-delete" onclick="deleteEmployee('${emp.id}', this)" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        `;
+                }
+                let row = `
+                        <tr>
+                            <td><strong>${rowNumber}</strong></td>
+                            <td>
+                                <div class="employee-info">
+                                    <div class="employee-avatar">${initials}</div>
+                                    <div class="employee-details">
+                                        <span class="employee-name">${emp.name}</span>
+                                        <span class="employee-email">${emp.email || 'N/A'}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-dept">${emp.departmentName}</span></td>
+                            <td>${emp.designationName}</td>
+                            @* <td>${emp.phone || 'N/A'}</td> *@
+                            <td>${joinDate}</td>
+                            <td>${statusBadge}</td>
+                            <td>${accountStatusBadge}</td>
+                            <td style="text-align: center; white-space: nowrap;">
+                                ${actionButtons}
+                            </td>
+                        </tr>
+                    `;
+                tbody.append(row);
+            });
+        }
+
+        function renderPagination(data) {
+            totalPages = data.totalPages;
+
+            if (totalPages <= 1) {
+                $('#paginationContainer').hide();
+                return;
+            }
+
+            $('#paginationContainer').show();
+
+            // Pagination info
+            let startRecord = (data.currentPage - 1) * data.pageSize + 1;
+            let endRecord = Math.min(data.currentPage * data.pageSize, data.totalRecords);
+            $('#paginationInfo').text(`Showing ${startRecord} to ${endRecord} of ${data.totalRecords} employees`);
+
+            // Pagination controls
+            let controls = $('#paginationControls');
+            controls.empty();
+
+            // Previous button
+            controls.append(`
+                    <li>
+                        <button ${!data.hasPreviousPage ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                    </li>
+                `);
+
+            // Page numbers
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, currentPage + 2);
+
+            if (startPage > 1) {
+                controls.append(`<li><button onclick="changePage(1)">1</button></li>`);
+                if (startPage > 2) {
+                    controls.append(`<li><button disabled>...</button></li>`);
+                }
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                controls.append(`
+                        <li>
+                            <button class="${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">
+                                ${i}
+                            </button>
+                        </li>
+                    `);
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    controls.append(`<li><button disabled>...</button></li>`);
+                }
+                controls.append(`<li><button onclick="changePage(${totalPages})">${totalPages}</button></li>`);
+            }
+
+            // Next button
+            controls.append(`
+                    <li>
+                        <button ${!data.hasNextPage ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </li>
+                `);
+        }
+
+        function changePage(page) {
+            if (page >= 1 && page <= totalPages && page !== currentPage) {
+                currentPage = page;
+                loadEmployees();
+            }
+        }
+
+        function getInitials(name) {
+            if (!name) return '?';
+            let parts = name.trim().split(' ');
+            if (parts.length >= 2) {
+                return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+            }
+            return name.substring(0, 2).toUpperCase();
+        }
+
+        function getStatusBadge(status) {
+            if (!status) return '<span class="badge badge-probation">Probation</span>';
+
+            let badgeClass = '';
+            switch (status.toLowerCase()) {
+                case 'confirmed':
+                    badgeClass = 'badge-confirmed';
+                    break;
+                case 'probation':
+                    badgeClass = 'badge-probation';
+                    break;
+                case 'notice period':
+                    badgeClass = 'badge-notice';
+                    break;
+                default:
+                    badgeClass = 'badge-probation';
+            }
+
+            return `<span class="badge ${badgeClass}">${status}</span>`;
+        }
+
+        function getAccountStatusBadge(emp, isProtected) {
+            let label = emp.isActive ? 'Active' : 'Inactive';
+            let cls = emp.isActive ? 'badge-active' : 'badge-inactive';
+            let disabled = isProtected ? 'disabled' : '';
+            let title = isProtected ? 'Protected account' : 'Click to change status';
+            return `
+                <button class="badge badge-toggle ${cls}" ${disabled} title="${title}"
+                    onclick="toggleAccountStatus('${emp.id}', ${emp.isActive}, this)">
+                    ${label}
+                </button>
+            `;
+        }
+
+        function viewEmployee(id) {
+            window.location.href = '@Url.Action("Details", "Employee")/' + id;
+        }
+
+        function editEmployee(id) {
+            window.location.href = '@Url.Action("Edit", "Employee")/' + id;
+        }
+
+        function deleteEmployee(id, buttonElement) {
+            iziToast.question({
+                timeout: 20000,
+                close: false,
+                overlay: true,
+                displayMode: 'once',
+                id: 'deleteQuestion',
+                zindex: 9999,
+                title: 'Delete Employee',
+                message: 'This will permanently delete the employee and all related data. This action cannot be undone.',
+                position: 'center',
+                buttons: [
+                    ['<button><b>Yes, Delete</b></button>', function (instance, toast) {
+                        instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+
+                        $(buttonElement).prop('disabled', true);
+                        let originalIcon = $(buttonElement).html();
+                        $(buttonElement).html('<i class="fas fa-spinner fa-spin"></i>');
+
+                        $.ajax({
+                            url: '/api/EmployeeApi/delete/' + id,
+                            type: 'POST',
+                            success: function (response) {
+                                if (response.success) {
+                                    iziToast.success({ title: 'Success', message: response.message });
+                                    loadEmployees();
+                                } else {
+                                    $(buttonElement).prop('disabled', false).html(originalIcon);
+                                    iziToast.error({ title: 'Error', message: response.message });
+                                }
+                            },
+                            error: function (err) {
+                                $(buttonElement).prop('disabled', false).html(originalIcon);
+                                if(err.responseJSON && err.responseJSON.message) {
+                                    iziToast.error({ title: 'Error', message: err.responseJSON.message });
+                                } else {
+                                    iziToast.error({ title: 'Error', message: 'An error occurred' });
+                                }
+                            }
+                        });
+                    }, true],
+                    ['<button>Cancel</button>', function (instance, toast) {
+                        instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+                    }]
+                ]
+            });
+        }
+
+        function toggleAccountStatus(employeeId, currentStatus, buttonElement) {
+            let newStatus = !currentStatus;
+            let statusText = newStatus ? 'activate' : 'deactivate';
+
+            iziToast.question({
+                timeout: 20000,
+                close: false,
+                overlay: true,
+                displayMode: 'once',
+                id: 'statusQuestion',
+                zindex: 9999,
+                title: 'Update Account Status',
+                message: `Are you sure you want to ${statusText} this employee account?`,
+                position: 'center',
+                buttons: [
+                    ['<button><b>Yes, Update</b></button>', function (instance, toast) {
+                        instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+
+                        $(buttonElement).prop('disabled', true);
+                        const originalText = $(buttonElement).text();
+                        $(buttonElement).text('Updating...');
+
+                        $.ajax({
+                            url: '/api/EmployeeApi/update-status/' + employeeId,
+                            type: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify({ isActive: newStatus }),
+                            success: function (response) {
+                                if (response.success) {
+                                    iziToast.success({ title: 'Success', message: response.message });
+                                    loadEmployees();
+                                } else {
+                                    $(buttonElement).prop('disabled', false).text(originalText);
+                                    iziToast.error({ title: 'Error', message: response.message });
+                                }
+                            },
+                            error: function () {
+                                $(buttonElement).prop('disabled', false).text(originalText);
+                                iziToast.error({ title: 'Error', message: 'An error occurred' });
+                            }
+                        });
+                    }, true],
+                    ['<button>Cancel</button>', function (instance, toast) {
+                        instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+                    }]
+                ]
+            });
+        }
+    </script>
+}

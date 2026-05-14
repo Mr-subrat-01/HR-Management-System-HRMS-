@@ -1,0 +1,89 @@
+@{
+    var stats = (Dictionary<string, object>)Model;
+}
+
+<div class="dashboard-container">
+    <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Welcome to Team Manager Dashboard</p>
+    </div>
+
+    <div class="stats-grid">
+        <!-- Team Size -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #a52a3a, #c8364a);">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["TeamSize"]</h3>
+                <p>Team Members</p>
+            </div>
+        </div>
+
+        <!-- Present Today -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #2d5a3d, #4a7c59);">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["TodayPresent"]</h3>
+                <p>Present Today</p>
+            </div>
+        </div>
+
+        <!-- Absent Today -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #7a3a3a, #a04a4a);">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["TodayAbsent"]</h3>
+                <p>Absent Today</p>
+            </div>
+        </div>
+
+        <!-- On Leave -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #3d6d7c, #5a9aab);">
+                <i class="fas fa-calendar-times"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["OnLeave"]</h3>
+                <p>On Leave Today</p>
+            </div>
+        </div>
+
+        <!-- Pending Approvals -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #7a5c3a, #a07c45);">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["PendingApprovals"]</h3>
+                <p>Pending Leave Approvals</p>
+            </div>
+        </div>
+
+        <!-- Team Attendance Rate -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #3d6d7c, #5a9aab);">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@Math.Round((decimal)stats["TeamAttendanceRate"], 1)%</h3>
+                <p>Team Attendance This Month</p>
+            </div>
+        </div>
+
+        <!-- Check-in Status -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #3d6d7c, #5a9aab);">
+                <i class="fas fa-sign-in-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>@stats["CheckInStatus"]</h3>
+                <p>Your Status Today</p>
+            </div>
+        </div>
+    </div>
+</div>

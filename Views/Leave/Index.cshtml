@@ -1,0 +1,989 @@
+@using HRMS.Models.Utils
+@{
+    var isHrAdmin = User.IsInRole(RoleNames.HrAdmin);
+}
+
+<style>
+    .leave-balance-card,
+    .leave-history-card,
+    .filter-card {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border-color);
+        margin-bottom: 25px;
+    }
+
+    .leave-balance-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+    }
+
+    .leave-balance-header h5 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: var(--text-label);
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        @* padding: 10px 12px; *@
+        transition: all 0.3s;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .btn-filter {
+        background: var(--primary-color);
+        color: var(--white);
+        border: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-filter:hover {
+        background: var(--primary-dark);
+    }
+
+    .btn-reset {
+        background: var(--white);
+        color: var(--text-secondary);
+        border: 2px solid var(--border-color);
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-reset:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .leave-balance-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .leave-balance-stat {
+        background: var(--bg-gradient-1);
+        border-radius: 10px;
+        padding: 16px;
+        border: 1px solid var(--border-color);
+    }
+
+    .leave-balance-stat h3 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        color: var(--text-primary);
+    }
+
+    .leave-balance-values {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(80px, 1fr));
+        gap: 10px;
+    }
+
+    .leave-balance-values div {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+    }
+
+    .leave-balance-values span:first-child {
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 11px;
+    }
+
+    .leave-balance-values span:last-child {
+        font-weight: 700;
+        color: var(--text-primary);
+        font-size: 16px;
+    }
+
+    .table thead th {
+        background: var(--bg-gradient-1);
+        color: var(--text-primary);
+        font-weight: 600;
+        padding: 14px 12px;
+        font-size: 13px;
+        border-bottom: 2px solid var(--border-color);
+        text-transform: uppercase;
+    }
+
+    .table tbody td {
+        padding: 14px 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .table tbody tr:hover {
+        background-color: var(--bg-gradient-1);
+    }
+
+    .badge {
+        padding: 5px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .badge-approved {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-pending {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-rejected {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-cancelled {
+        background-color: #e5e7eb;
+        color: #374151;
+    }
+
+    .badge-default {
+        background-color: #e0f2fe;
+        color: #075985;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-secondary);
+    }
+
+    .pagination-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .pagination-info {
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    .pagination {
+        display: flex;
+        gap: 5px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .pagination li {
+        margin: 0;
+    }
+
+    .pagination button {
+        padding: 8px 14px;
+        border: 2px solid var(--border-color);
+        border-radius: 6px;
+        background: var(--white);
+        color: var(--text-label);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .pagination button:hover:not(:disabled) {
+        background-color: var(--bg-gradient-1);
+        border-color: var(--primary-color);
+    }
+
+    .pagination button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .pagination button.active {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+        border-color: var(--primary-color);
+        color: var(--white);
+    }
+
+    @@media (max-width: 768px) {
+        .leave-balance-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="page-actions">
+    <h4>@(isHrAdmin ? "All Leave History" : "My Leave")</h4>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        @if (!isHrAdmin)
+        {
+            <button class="btn btn-primary" id="takeLeaveBtn">
+                <i class="fas fa-plus"></i>
+                Take Leave
+            </button>
+        }
+    </div>
+</div>
+
+@if (!isHrAdmin)
+{
+    <div class="leave-balance-card">
+        <div class="leave-balance-header">
+            <h5>Leave Balance</h5>
+            <div class="form-group">
+                <label for="financialYear">Financial Year</label>
+                <select class="form-select" id="financialYear" name="financialYear">
+                    <option value="">Select One</option>
+                </select>
+            </div>
+        </div>
+        <div class="leave-balance-stats" id="leaveBalanceStats"></div>
+        <div id="leaveBalanceEmpty" class="empty-state" style="display: none;">
+            No leave balance data found for the selected year.
+        </div>
+    </div>
+
+    <div class="filter-card">
+        <h5 class="mb-3">
+            <i class="fas fa-filter me-2"></i>My Leave Filters
+        </h5>
+        <div class="filter-row">
+            <div class="form-group">
+                <label>From Date</label>
+                <input type="date" class="form-control" id="myFromDate" />
+            </div>
+            <div class="form-group">
+                <label>To Date</label>
+                <input type="date" class="form-control" id="myToDate" />
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select class="form-select" id="myStatusFilter">
+                    <option value="">All</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn-filter" onclick="applyMyFilters()">
+                <i class="fas fa-search me-2"></i>Apply Filters
+            </button>
+            <button class="btn-reset" onclick="resetMyFilters()">
+                <i class="fas fa-redo me-2"></i>Reset
+            </button>
+        </div>
+    </div>
+
+    <div class="leave-history-card">
+        <h5 class="mb-4">
+            <i class="fas fa-clock me-2"></i>My Leave History
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-hover" id="myLeaveTable">
+                <thead>
+                    <tr>
+                        <th>Leave Type</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Days</th>
+                        <th>Status</th>
+                        <th>Applied</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody id="myLeaveTableBody"></tbody>
+            </table>
+        </div>
+        <div id="myLeaveEmpty" class="empty-state" style="display: none;">
+            No leave history found.
+        </div>
+        <div id="myLeaveLoading" class="empty-state">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p style="margin-top: 12px;">Loading leave history...</p>
+        </div>
+    </div>
+
+    <div class="modal fade" id="takeLeaveModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Apply Leave</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group mb-3">
+                        <label>Leave Type</label>
+                        <select class="form-select" id="applyLeaveType">
+                            <option value="">Select Leave Type</option>
+                        </select>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label>Financial Year</label>
+                        <select class="form-select" id="applyFinancialYear">
+                            <option value="">Select Financial Year</option>
+                        </select>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label>From Date</label>
+                        <input type="date" class="form-control" id="applyFromDate" />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label>To Date</label>
+                        <input type="date" class="form-control" id="applyToDate" />
+                    </div>
+                    <div class="form-group">
+                        <label>Reason</label>
+                        <textarea class="form-control" id="applyReason" rows="3" placeholder="Reason for leave..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="submitLeaveBtn">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="filter-card">
+        <h5 class="mb-3">
+            <i class="fas fa-filter me-2"></i>Filters
+        </h5>
+        <div class="filter-row">
+            <div class="form-group">
+                <label>From Date</label>
+                <input type="date" class="form-control" id="fromDate" />
+            </div>
+            <div class="form-group">
+                <label>To Date</label>
+                <input type="date" class="form-control" id="toDate" />
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select class="form-select" id="statusFilter">
+                    <option value="">All</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Search</label>
+                <input type="text" class="form-control" id="searchTerm" placeholder="Employee or Leave Type" />
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn-filter" onclick="applyFilters()">
+                <i class="fas fa-search me-2"></i>Apply Filters
+            </button>
+            <button class="btn-reset" onclick="resetFilters()">
+                <i class="fas fa-redo me-2"></i>Reset
+            </button>
+        </div>
+    </div>
+
+    <div class="leave-history-card">
+        <div class="leave-balance-header">
+            <h5 class="mb-0">
+                <i class="fas fa-users me-2"></i>All Leave History
+            </h5>
+            <div class="form-group" style="min-width: 150px;">
+                <label>Show</label>
+                <select id="pageSizeSelect" class="form-select">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover" id="allLeaveTable">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Leave Type</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Days</th>
+                        <th>Status</th>
+                        <th>Applied</th>
+                    </tr>
+                </thead>
+                <tbody id="allLeaveTableBody"></tbody>
+            </table>
+        </div>
+        <div id="allLeaveEmpty" class="empty-state" style="display: none;">
+            No leave history found.
+        </div>
+        <div id="allLeaveLoading" class="empty-state">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p style="margin-top: 12px;">Loading leave history...</p>
+        </div>
+
+        <div class="pagination-container" id="paginationContainer" style="display: none;">
+            <div class="pagination-info" id="paginationInfo"></div>
+            <ul class="pagination" id="paginationControls"></ul>
+        </div>
+    </div>
+}
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script>
+        const isHrAdmin = @isHrAdmin.ToString().ToLower();
+        let currentEmployeeId = null;
+        let currentPage = 1;
+        let pageSize = 10;
+        let totalPages = 1;
+        let searchTimeout;
+
+        $(document).ready(function () {
+            if (isHrAdmin) {
+                initAdminView();
+            } else {
+                initEmployeeView();
+            }
+        });
+
+        function initEmployeeView() {
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today);
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+
+            $('#myFromDate').val(formatDateForInput(thirtyDaysAgo));
+            $('#myToDate').val(formatDateForInput(today));
+
+            loadCurrentEmployee()
+                .then(() => {
+                    loadLeaveBalanceYears();
+                    loadMyLeaveHistory();
+                });
+
+            $('#takeLeaveBtn').click(function () {
+                openTakeLeaveModal();
+            });
+
+            $('#submitLeaveBtn').click(function () {
+                submitLeaveRequest();
+            });
+        }
+
+        function initAdminView() {
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today);
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+
+            $('#fromDate').val(formatDateForInput(thirtyDaysAgo));
+            $('#toDate').val(formatDateForInput(today));
+
+            $('#pageSizeSelect').change(function () {
+                pageSize = parseInt($(this).val());
+                currentPage = 1;
+                loadAllLeaveHistory();
+            });
+
+            $('#searchTerm').on('keyup', function () {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    currentPage = 1;
+                    loadAllLeaveHistory();
+                }, 400);
+            });
+
+            loadAllLeaveHistory();
+        }
+
+        function loadCurrentEmployee() {
+            return $.get('/get-profile', function (response) {
+                if (response.success) {
+                    currentEmployeeId = response.data.id;
+                } else {
+                    iziToast.error({ title: 'Error', message: response.message });
+                }
+            }).fail(function () {
+                iziToast.error({ title: 'Error', message: 'Failed to load profile' });
+            });
+        }
+
+        function loadLeaveBalanceYears() {
+            $('#financialYear').html('<option value="">Loading...</option>');
+            $.get('/api/EmployeeApi/financial-years', function (response) {
+                $('#financialYear').html('<option value="">Select One</option>');
+                if (response.success && response.data.length > 0) {
+                    renderFinancialYears(response.data);
+                    $('#financialYear').val(response.data[0]).trigger('change');
+                } else {
+                    renderLeaveBalanceStats([]);
+                }
+            }).fail(function () {
+                $('#financialYear').html('<option value="">Select One</option>');
+                iziToast.error({ title: 'Error', message: 'Failed to load financial years' });
+            });
+        }
+
+        $('#financialYear').change(function () {
+            const year = $(this).val();
+            if (year) {
+                loadLeaveBalances(year);
+                $('#applyFinancialYear').val(year);
+            } else {
+                renderLeaveBalanceStats([]);
+            }
+        });
+
+        function loadLeaveBalances(financialYear) {
+            if (!currentEmployeeId) return;
+            $.get(`/api/EmployeeApi/leave-balances/${currentEmployeeId}`, { financialYear: financialYear }, function (response) {
+                if (response.success) {
+                    renderLeaveBalanceStats(response.data || []);
+                } else {
+                    renderLeaveBalanceStats([]);
+                }
+            }).fail(function () {
+                iziToast.error({ title: 'Error', message: 'Failed to load leave balances' });
+                renderLeaveBalanceStats([]);
+            });
+        }
+
+        function renderLeaveBalanceStats(rows) {
+            const container = $('#leaveBalanceStats');
+            container.empty();
+
+            if (!rows || rows.length === 0) {
+                $('#leaveBalanceEmpty').show();
+                return;
+            }
+
+            rows.forEach(row => {
+                container.append(`
+                    <div class="leave-balance-stat">
+                        <h3>${row.leaveTypeName || ''} (${row.leaveTypeCode || ''})</h3>
+                        <div class="leave-balance-values">
+                            <div>
+                                <span>Allocated</span>
+                                <span>${row.allocated}</span>
+                            </div>
+                            <div>
+                                <span>Used</span>
+                                <span>${row.used}</span>
+                            </div>
+                            <div>
+                                <span>Remaining</span>
+                                <span>${row.remaining}</span>
+                            </div>
+                        </div>
+                    </div>
+                `);
+            });
+
+            $('#leaveBalanceEmpty').hide();
+        }
+
+        function loadMyLeaveHistory() {
+            $('#myLeaveLoading').show();
+            $('#myLeaveTable').hide();
+            $('#myLeaveEmpty').hide();
+
+            const fromDate = $('#myFromDate').val();
+            const toDate = $('#myToDate').val();
+            const status = $('#myStatusFilter').val();
+
+            const params = {};
+            if (fromDate) params.fromDate = fromDate;
+            if (toDate) params.toDate = toDate;
+            if (status) params.status = status;
+
+            $.get('/api/LeaveApi/my-history', params, function (response) {
+                $('#myLeaveLoading').hide();
+                if (response.success) {
+                    renderMyLeaveHistory(response.data || []);
+                } else {
+                    iziToast.error({ title: 'Error', message: response.message });
+                }
+            }).fail(function () {
+                $('#myLeaveLoading').hide();
+                iziToast.error({ title: 'Error', message: 'Failed to load leave history' });
+            });
+        }
+
+        function renderMyLeaveHistory(rows) {
+            const body = $('#myLeaveTableBody');
+            body.empty();
+
+            if (!rows || rows.length === 0) {
+                $('#myLeaveTable').hide();
+                $('#myLeaveEmpty').show();
+                return;
+            }
+
+            rows.forEach(row => {
+                body.append(`
+                    <tr>
+                        <td>${row.leaveTypeName || ''} (${row.leaveTypeCode || ''})</td>
+                        <td>${formatDate(row.fromDate)}</td>
+                        <td>${formatDate(row.toDate)}</td>
+                        <td>${row.totalDays || '-'}</td>
+                        <td>${getStatusBadge(row.status)}</td>
+                        <td>${formatDate(row.appliedDate)}</td>
+                        <td>${row.reason || '-'}</td>
+                    </tr>
+                `);
+            });
+
+            $('#myLeaveEmpty').hide();
+            $('#myLeaveTable').show();
+        }
+
+        function applyMyFilters() {
+            loadMyLeaveHistory();
+        }
+
+        function openTakeLeaveModal() {
+            const today = formatDateForInput(new Date());
+            $('#applyFromDate').val(today);
+            $('#applyToDate').val(today);
+            $('#applyReason').val('');
+
+            loadLeaveTypesForApply();
+
+            if ($('#applyFinancialYear option').length <= 1) {
+                loadLeaveBalanceYears();
+            } else {
+                const selected = $('#financialYear').val();
+                if (selected) {
+                    $('#applyFinancialYear').val(selected);
+                }
+            }
+
+            $('#takeLeaveModal').modal('show');
+        }
+
+        function loadLeaveTypesForApply() {
+            const select = $('#applyLeaveType');
+            if (select.children('option').length > 1) {
+                return;
+            }
+
+            select.html('<option value="">Loading...</option>');
+            $.get('/api/LeaveApi/leavetypes', function (response) {
+                select.html('<option value="">Select Leave Type</option>');
+                if (response.success && response.data.length > 0) {
+                    response.data
+                        .filter(t => t.isActive)
+                        .forEach(type => {
+                            select.append(`<option value="${type.id}">${type.name} (${type.code})</option>`);
+                        });
+                }
+            }).fail(function () {
+                select.html('<option value="">Select Leave Type</option>');
+                iziToast.error({ title: 'Error', message: 'Failed to load leave types' });
+            });
+        }
+
+        function renderFinancialYears(years) {
+            const yearSelect = $('#financialYear');
+            const applySelect = $('#applyFinancialYear');
+
+            yearSelect.html('<option value="">Select One</option>');
+            applySelect.html('<option value="">Select Financial Year</option>');
+
+            years.forEach(year => {
+                yearSelect.append(`<option value="${year}">${year}</option>`);
+                applySelect.append(`<option value="${year}">${year}</option>`);
+            });
+
+            if (years.length > 0) {
+                const selected = $('#financialYear').val() || years[0];
+                applySelect.val(selected);
+            }
+        }
+
+        function submitLeaveRequest() {
+            const leaveTypeId = $('#applyLeaveType').val();
+            const financialYear = $('#applyFinancialYear').val();
+            const fromDate = $('#applyFromDate').val();
+            const toDate = $('#applyToDate').val();
+            const reason = $('#applyReason').val();
+
+            if (!leaveTypeId || !financialYear || !fromDate || !toDate) {
+                iziToast.warning({ title: 'Warning', message: 'Please fill all required fields' });
+                return;
+            }
+
+            $('#submitLeaveBtn').prop('disabled', true).text('Submitting...');
+
+            $.ajax({
+                url: '/api/LeaveApi/apply',
+                type: 'POST',
+                headers: {
+                    RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    leaveTypeId: leaveTypeId,
+                    financialYear: financialYear,
+                    fromDate: fromDate,
+                    toDate: toDate,
+                    reason: reason
+                }),
+                success: function (response) {
+                    if (response.success) {
+                        iziToast.success({ title: 'Success', message: response.message });
+                        $('#takeLeaveModal').modal('hide');
+                        loadMyLeaveHistory();
+                    } else {
+                        iziToast.error({ title: 'Error', message: response.message });
+                    }
+                },
+                error: function (xhr) {
+                    const message = xhr.responseJSON?.message || 'Failed to submit leave request';
+                    iziToast.error({ title: 'Error', message: message });
+                },
+                complete: function () {
+                    $('#submitLeaveBtn').prop('disabled', false).text('Submit');
+                }
+            });
+        }
+
+        function resetMyFilters() {
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today);
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+
+            $('#myFromDate').val(formatDateForInput(thirtyDaysAgo));
+            $('#myToDate').val(formatDateForInput(today));
+            $('#myStatusFilter').val('');
+            loadMyLeaveHistory();
+        }
+
+        function loadAllLeaveHistory() {
+            $('#allLeaveLoading').show();
+            $('#allLeaveTable').hide();
+            $('#allLeaveEmpty').hide();
+            $('#paginationContainer').hide();
+
+            const fromDate = $('#fromDate').val();
+            const toDate = $('#toDate').val();
+            const status = $('#statusFilter').val();
+            const searchTerm = $('#searchTerm').val();
+
+            $.get('/api/LeaveApi/all-history', {
+                pageNumber: currentPage,
+                pageSize: pageSize,
+                fromDate: fromDate,
+                toDate: toDate,
+                status: status,
+                searchTerm: searchTerm
+            }, function (response) {
+                $('#allLeaveLoading').hide();
+                if (response.success) {
+                    renderAllLeaveHistory(response.data.data);
+                    renderPagination(response.data);
+                } else {
+                    iziToast.error({ title: 'Error', message: response.message });
+                }
+            }).fail(function () {
+                $('#allLeaveLoading').hide();
+                iziToast.error({ title: 'Error', message: 'Failed to load leave history' });
+            });
+        }
+
+        function renderAllLeaveHistory(rows) {
+            const body = $('#allLeaveTableBody');
+            body.empty();
+
+            if (!rows || rows.length === 0) {
+                $('#allLeaveTable').hide();
+                $('#allLeaveEmpty').show();
+                return;
+            }
+
+            rows.forEach(row => {
+                body.append(`
+                    <tr>
+                        <td>
+                            <strong>${row.employeeName || '-'}</strong><br>
+                            <small class="text-muted">${row.employeeEmail || '-'}</small>
+                        </td>
+                        <td>${row.leaveTypeName || ''} (${row.leaveTypeCode || ''})</td>
+                        <td>${formatDate(row.fromDate)}</td>
+                        <td>${formatDate(row.toDate)}</td>
+                        <td>${row.totalDays || '-'}</td>
+                        <td>${getStatusBadge(row.status)}</td>
+                        <td>${formatDate(row.appliedDate)}</td>
+                    </tr>
+                `);
+            });
+
+            $('#allLeaveEmpty').hide();
+            $('#allLeaveTable').show();
+        }
+
+        function renderPagination(data) {
+            totalPages = data.totalPages;
+
+            if (totalPages <= 1) {
+                $('#paginationContainer').hide();
+                return;
+            }
+
+            $('#paginationContainer').show();
+
+            const startRecord = (data.currentPage - 1) * data.pageSize + 1;
+            const endRecord = Math.min(data.currentPage * data.pageSize, data.totalRecords);
+            $('#paginationInfo').text(`Showing ${startRecord} to ${endRecord} of ${data.totalRecords} entries`);
+
+            const controls = $('#paginationControls');
+            controls.empty();
+
+            controls.append(`
+                <li>
+                    <button ${!data.hasPreviousPage ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                </li>
+            `);
+
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+
+            if (startPage > 1) {
+                controls.append(`<li><button onclick="changePage(1)">1</button></li>`);
+                if (startPage > 2) {
+                    controls.append(`<li><button disabled>...</button></li>`);
+                }
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                controls.append(`
+                    <li>
+                        <button class="${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">
+                            ${i}
+                        </button>
+                    </li>
+                `);
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    controls.append(`<li><button disabled>...</button></li>`);
+                }
+                controls.append(`<li><button onclick="changePage(${totalPages})">${totalPages}</button></li>`);
+            }
+
+            controls.append(`
+                <li>
+                    <button ${!data.hasNextPage ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </li>
+            `);
+        }
+
+        function changePage(page) {
+            if (page >= 1 && page <= totalPages && page !== currentPage) {
+                currentPage = page;
+                loadAllLeaveHistory();
+            }
+        }
+
+        function applyFilters() {
+            currentPage = 1;
+            loadAllLeaveHistory();
+        }
+
+        function resetFilters() {
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today);
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+
+            $('#fromDate').val(formatDateForInput(thirtyDaysAgo));
+            $('#toDate').val(formatDateForInput(today));
+            $('#statusFilter').val('');
+            $('#searchTerm').val('');
+            currentPage = 1;
+            loadAllLeaveHistory();
+        }
+
+        function formatDateForInput(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function getStatusBadge(status) {
+            if (!status) return '<span class="badge badge-default">-</span>';
+
+            const normalized = status.toLowerCase();
+            let cls = 'badge-default';
+            if (normalized === 'approved') cls = 'badge-approved';
+            else if (normalized === 'pending') cls = 'badge-pending';
+            else if (normalized === 'rejected') cls = 'badge-rejected';
+            else if (normalized === 'cancelled' || normalized === 'canceled') cls = 'badge-cancelled';
+
+            return `<span class="badge ${cls}">${status}</span>`;
+        }
+    </script>
+}

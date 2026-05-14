@@ -1,0 +1,476 @@
+/* ============================================
+   PROFILE PAGE STYLES
+   ============================================ */
+.profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* ============================================
+   PROFILE CARDS
+   ============================================ */
+.profile-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px var(--shadow-primary);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.profile-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px var(--shadow-hover);
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: var(--white);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--primary-dark);
+}
+
+.card-header h5 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-header i {
+    font-size: 1.2rem;
+}
+
+.card-body {
+    padding: 28px;
+}
+
+/* ============================================
+   BADGES
+   ============================================ */
+.badge-readonly,
+.badge-editable {
+    font-size: 0.75rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-readonly {
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--white);
+}
+
+.badge-editable {
+    background: rgba(255, 255, 255, 0.25);
+    color: var(--white);
+}
+
+.badge-status {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--bg-gradient-2);
+    color: var(--primary-dark);
+    border: 1px solid var(--border-color);
+}
+
+.badge-status.active {
+    background: #d1f4e0;
+    color: #0f5132;
+    border-color: #a3cfbb;
+}
+
+/* ============================================
+   PROFILE GRID LAYOUT
+   ============================================ */
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-label);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Read-Only Fields */
+.profile-field.readonly .field-value {
+    padding: 12px 16px;
+    background: var(--bg-gradient-1);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 500;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+}
+
+/* Editable Fields */
+.profile-field.editable .field-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.field-icon {
+    position: absolute;
+    left: 14px;
+    color: var(--icon-color);
+    font-size: 1rem;
+    pointer-events: none;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 16px 12px 42px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    background: var(--input-bg);
+    transition: all 0.3s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+.form-input::placeholder {
+    color: var(--icon-color);
+}
+
+/* ============================================
+   MULTI DOCUMENTS GRID
+   ============================================ */
+.documents-grid-multi {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.document-item {
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 16px;
+    transition: all 0.3s ease;
+}
+
+.document-item:hover {
+    box-shadow: 0 2px 8px var(--shadow-primary);
+}
+
+.document-item.readonly-doc {
+    background: var(--bg-gradient-1);
+}
+
+.document-item .field-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+}
+
+/* ============================================
+   COMPACT FILE UPLOAD
+   ============================================ */
+.file-upload-compact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.file-upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: var(--primary-color);
+    color: var(--white);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.file-upload-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.file-upload-btn i {
+    font-size: 0.9rem;
+}
+
+.file-name {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Documents Grid */
+.documents-grid-clean {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+/* Document Card */
+.doc-card {
+    background: var(--white);
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    padding: 20px;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.doc-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 12px var(--shadow-primary);
+    transform: translateY(-2px);
+}
+
+/* FILE SELECTED - Green border when user selects a file */
+.doc-card.file-selected {
+    border-color: #28a745;
+    background: #f0fff4;
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.15);
+}
+
+/* Document Header */
+.doc-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.doc-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--white);
+    flex-shrink: 0;
+}
+
+.doc-icon.aadhaar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.doc-icon.pan { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+.doc-icon.bank { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.doc-icon.passport { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+.doc-icon.license { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+.doc-icon.education { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+.doc-icon.resume { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+.doc-icon.other { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+
+.doc-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.doc-title {
+    margin: 0 0 4px 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.doc-subtitle {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* Document Actions */
+.doc-action {
+    display: flex;
+    gap: 10px;
+}
+
+.file-input-hidden {
+    display: none !important;
+}
+
+.btn-upload {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: var(--white);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-upload:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--shadow-button);
+}
+
+.doc-preview {
+    flex: 1;
+    display: flex;
+    gap: 8px;
+}
+
+.doc-view {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    background: #28a745;
+    color: var(--white);
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.doc-view:hover {
+    background: #218838;
+    color: var(--white);
+}
+
+.badge-info {
+    font-size: 0.75rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.25);
+    color: var(--white);
+}
+
+@media (max-width: 768px) {
+    .documents-grid-clean {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================
+   ACTION BUTTONS
+   ============================================ */
+.profile-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 2px solid var(--border-color);
+}
+
+.btn-primary,
+.btn-secondary {
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: var(--white);
+    box-shadow: 0 4px 12px var(--shadow-button);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--shadow-hover);
+}
+
+.btn-secondary {
+    background: var(--white);
+    color: var(--text-primary);
+    border: 2px solid var(--border-light);
+}
+
+.btn-secondary:hover {
+    background: var(--bg-gradient-1);
+    border-color: var(--primary-color);
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+@media (max-width: 768px) {
+    .profile-container {
+        padding: 12px;
+    }
+
+    .card-body {
+        padding: 20px 16px;
+    }
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .documents-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+}

@@ -1,0 +1,423 @@
+﻿@{
+    ViewData["Title"] = "My Attendance";
+}
+
+<style>
+    .attendance-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 20px var(--shadow-primary);
+        border: 1px solid var(--card-border);
+        margin-bottom: 25px;
+    }
+
+    .check-btn {
+        width: 100%;
+        padding: 20px;
+        border-radius: 12px;
+        border: none;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .check-btn i {
+        font-size: 24px;
+    }
+
+    .check-in-btn {
+        background: var(--primary-color);
+        color: var(--white);
+    }
+
+    .check-in-btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+
+    .check-out-btn {
+        background: var(--error-text);
+        color: var(--white);
+    }
+
+    .check-out-btn:hover {
+        background: var(--error-border);
+        transform: translateY(-2px);
+    }
+
+    .check-btn:disabled {
+        background: var(--border-color);
+        color: var(--text-secondary);
+        cursor: not-allowed;
+    }
+
+    .status-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 25px;
+    }
+
+    .status-item {
+        text-align: center;
+        padding: 15px;
+        background: var(--bg-gradient-1);
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+    }
+
+    .status-item h6 {
+        color: var(--text-secondary);
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .status-item .value {
+        color: var(--primary-color);
+        font-size: 20px;
+        font-weight: 700;
+    }
+</style>
+
+<div class="attendance-card">
+    <h4 class="mb-4">
+        <i class="fas fa-clock me-2"></i>Today's Attendance
+    </h4>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <button class="check-btn check-in-btn" id="checkInBtn" onclick="checkIn()">
+                <i class="fas fa-sign-in-alt"></i>
+                Check In
+            </button>
+        </div>
+        <div class="col-md-6 mb-3">
+            <button class="check-btn check-out-btn" id="checkOutBtn" onclick="checkOut()" disabled>
+                <i class="fas fa-sign-out-alt"></i>
+                Check Out
+            </button>
+        </div>
+    </div>
+
+    <div class="status-info" id="statusInfo">
+    </div>
+</div>
+
+<div class="attendance-card">
+    <h4 class="mb-4">
+        <i class="fas fa-history me-2"></i>Attendance History
+    </h4>
+
+    <div class="table-responsive">
+        <table class="table table-hover" id="historyTable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Work Duration</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentAttendanceId = null;
+
+        $(document).ready(function () {
+            loadTodayStatus();
+            loadHistory();
+        });
+
+        function loadTodayStatus() {
+            $.ajax({
+                url: '/api/AttendanceApi/today-status',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        updateUI(response.data);
+                    }
+                }
+            });
+        }
+
+        function updateUI(data) {
+            currentAttendanceId = data.attendanceId;
+
+            if (data.hasCheckedIn) {
+                $('#checkInBtn').prop('disabled', true);
+                $('#checkOutBtn').prop('disabled', !data.hasCheckedIn || data.hasCheckedOut);
+            }
+
+            let statusHtml = '';
+
+            if (data.checkInTime) {
+                statusHtml += `
+                        <div class="status-item">
+                            <h6>Check In Time</h6>
+                            <div class="value">${formatTime(data.checkInTime)}</div>
+                        </div>
+                    `;
+            }
+
+            if (data.checkOutTime) {
+                statusHtml += `
+                        <div class="status-item">
+                            <h6>Check Out Time</h6>
+                            <div class="value">${formatTime(data.checkOutTime)}</div>
+                        </div>
+                    `;
+            }
+
+            if (data.workDuration) {
+                statusHtml += `
+                        <div class="status-item">
+                            <h6>Work Duration</h6>
+                            <div class="value">${formatDuration(data.workDuration)}</div>
+                        </div>
+                    `;
+            }
+
+            if (data.status) {
+                statusHtml += `
+                        <div class="status-item">
+                            <h6>Status</h6>
+                            <div class="value">${data.status}</div>
+                        </div>
+                    `;
+            }
+
+            $('#statusInfo').html(statusHtml);
+        }
+
+        function checkIn() {
+            iziToast.question({
+                timeout: 0,
+                close: false,
+                overlay: true,
+                displayMode: 'once',
+                title: 'Confirm Check In',
+                message: 'Are you sure you want to check in now?',
+                position: 'center',
+                buttons: [
+                    ['<button><b>Yes</b></button>', function (instance, toast) {
+                        instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+                        performCheckIn();
+                    }],
+                    ['<button>No</button>', function (instance, toast) {
+                        instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+                    }]
+                ]
+            });
+        }
+        async function performCheckIn() {
+            const location = await getCurrentLocation();
+            $.ajax({
+                url: '/api/AttendanceApi/check-in',
+                type: 'POST',
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    location: location || 'Web'
+                }),
+                success: function (response) {
+                    if (response.success) {
+                        iziToast.success({
+                            title: 'Success',
+                            message: response.message
+                        });
+                        loadTodayStatus();
+                        loadHistory();
+                    }
+                },
+                error: function (xhr) {
+                    iziToast.error({
+                        title: 'Error',
+                        message: xhr.responseJSON?.message || 'Check in failed'
+                    });
+                }
+            });
+        }
+        function checkOut() {
+            iziToast.question({
+                timeout: 0,
+                close: false,
+                overlay: true,
+                displayMode: 'once',
+                title: 'Confirm Check In',
+                message: 'Are you sure you want to check out now?',
+                position: 'center',
+                buttons: [
+                    ['<button><b>Yes</b></button>', function (instance, toast) {
+                        instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+                        performCheckOut();
+                    }],
+                    ['<button>No</button>', function (instance, toast) {
+                        instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
+                    }]
+                ]
+            });
+        }
+        async function performCheckOut() {
+            const location = await getCurrentLocation();
+            $.ajax({
+                url: '/api/AttendanceApi/check-out',
+                type: 'POST',
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    attendanceId: currentAttendanceId,
+                    location: location || 'Web'
+                }),
+                success: function (response) {
+                    if (response.success) {
+                        iziToast.success({
+                            title: 'Success',
+                            message: response.message
+                        });
+                        loadTodayStatus();
+                        loadHistory();
+                    }
+                },
+                error: function (xhr) {
+                    iziToast.error({
+                        title: 'Error',
+                        message: xhr.responseJSON?.message || 'Check out failed'
+                    });
+                }
+            });
+        }
+
+        function loadHistory() {
+            $.ajax({
+                url: '/api/AttendanceApi/my-history',
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        renderHistory(response.data);
+                    }
+                }
+            });
+        }
+
+        function renderHistory(data) {
+            const tbody = $('#historyTable tbody');
+            tbody.empty();
+
+            if (data.length === 0) {
+                tbody.append('<tr><td colspan="5" class="text-center">No records found</td></tr>');
+                return;
+            }
+
+            data.forEach(function (item) {
+                tbody.append(`
+                        <tr>
+                            <td>${formatDate(item.date)}</td>
+                            <td>${item.checkInTime ? formatTime(item.checkInTime) : '-'}</td>
+                            <td>${item.checkOutTime ? formatTime(item.checkOutTime) : '-'}</td>
+                            <td>${item.workDuration ? formatDuration(item.workDuration) : '-'}</td>
+                            <td><span class="badge bg-${getStatusColor(item.status)}">${item.status}</span></td>
+                        </tr>
+                    `);
+            });
+        }
+
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function formatDuration(duration) {
+            const parts = duration.split(':');
+            return `${parts[0]}h ${parts[1]}m`;
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'Present': 'success',
+                'Absent': 'danger',
+                'HalfDay': 'warning',
+                'Leave': 'info',
+                'Holiday': 'secondary'
+            };
+            return colors[status] || 'secondary';
+        }
+        function getCurrentLocation() {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    resolve(null);
+                    return;
+                }
+
+                const options = {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                };
+
+                navigator.geolocation.getCurrentPosition(
+                    async (position) => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        const acc = position.coords.accuracy;
+
+                        const address = await reverseGeocode(lat, lng);
+
+                        const locationData = JSON.stringify({
+                            latitude: lat,
+                            longitude: lng,
+                            accuracy: acc,
+                            address: address,
+                            timestamp: new Date().toISOString()
+                        });
+
+                        resolve(locationData);
+                    },
+                    (error) => {
+                        console.error('Location error:', error);
+                        resolve(null);
+                    },
+                    options
+                );
+            });
+        }
+
+        async function reverseGeocode(lat, lng) {
+            try {
+                const response = await fetch(
+                    `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18`,
+                    {
+                        headers: { 'User-Agent': 'HRMS-App' }
+                    }
+                );
+
+                const data = await response.json();
+                return data.display_name || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            } catch (error) {
+                return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            }
+        }
+    </script>
+}
+
+@Html.AntiForgeryToken()

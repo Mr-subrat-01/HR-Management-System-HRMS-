@@ -1,0 +1,7 @@
+.vs
+obj/
+bin/
+/wwwroot/employeedocs/
+/wwwroot/temp/
+.vscode
+publish/*

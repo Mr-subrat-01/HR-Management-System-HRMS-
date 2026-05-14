@@ -1,0 +1,286 @@
+﻿
+<style>
+    .calendar-wrapper {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 2px 15px var(--shadow-primary);
+    }
+
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .legend {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+    }
+
+    .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .month-section {
+        margin-bottom: 35px;
+    }
+
+    .month-header {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 20px;
+        padding-left: 5px;
+    }
+
+    .holiday-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    @@media (max-width: 992px) {
+        .holiday-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .holiday-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .holiday-card {
+        background: var(--bg-gradient-1);
+        border-radius: 12px;
+        padding: 20px;
+        border-left: 5px solid;
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+        .holiday-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px var(--shadow-primary);
+        }
+
+        .holiday-card.national {
+            border-color: #0d6efd;
+        }
+
+        .holiday-card.regional {
+            border-color: #0dcaf0;
+        }
+
+        .holiday-card.company {
+            border-color: #6c757d;
+        }
+
+    .holiday-date-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .holiday-day-box {
+        background: var(--primary-color);
+        color: white;
+        width: 60px;
+        height: 60px;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .holiday-day {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .holiday-month {
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: uppercase;
+        margin-top: 2px;
+    }
+
+    .holiday-info {
+        flex: 1;
+    }
+
+    .holiday-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--text-primary);
+    }
+
+    .holiday-weekday {
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+
+    .holiday-badge {
+        display: inline-block;
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 5px;
+        font-weight: 500;
+        align-self: flex-start;
+    }
+
+    .badge-national {
+        background: #0d6efd;
+        color: white;
+    }
+
+    .badge-regional {
+        background: #0dcaf0;
+        color: white;
+    }
+
+    .badge-company {
+        background: #6c757d;
+        color: white;
+    }
+
+    .no-holidays {
+        text-align: center;
+        padding: 40px;
+        color: var(--text-secondary);
+    }
+</style>
+
+<div class="calendar-wrapper">
+    <div class="header-section">
+        <h5 class="mb-0">All Holidays</h5>
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-dot" style="background-color: #0d6efd;"></div>
+                <span>National</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background-color: #0dcaf0;"></div>
+                <span>Regional</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background-color: #6c757d;"></div>
+                <span>Company</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="holidayList">
+        <div class="text-center" style="padding: 40px;">
+            <i class="fas fa-spinner fa-spin fa-2x"></i>
+            <p class="mt-2">Loading holidays...</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadHolidays();
+        });
+
+        function loadHolidays() {
+            $.ajax({
+                url: '/api/HolidayApi/list',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        displayHolidays(response.data);
+                    } else {
+                        $('#holidayList').html('<div class="no-holidays">Failed to load holidays</div>');
+                    }
+                },
+                error: function() {
+                    $('#holidayList').html('<div class="no-holidays">Failed to load holidays</div>');
+                }
+            });
+        }
+
+        function displayHolidays(holidays) {
+            if (holidays.length === 0) {
+                $('#holidayList').html('<div class="no-holidays"><i class="fas fa-calendar-times fa-3x mb-3"></i><p>No holidays found</p></div>');
+                return;
+            }
+
+            const months = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+
+            const holidaysByMonth = {};
+            months.forEach((month, index) => {
+                holidaysByMonth[index] = [];
+            });
+
+            holidays.forEach(holiday => {
+                const date = new Date(holiday.holidayDate);
+                holidaysByMonth[date.getMonth()].push(holiday);
+            });
+
+            let html = '';
+            months.forEach((month, index) => {
+                if (holidaysByMonth[index].length > 0) {
+                    html += `
+                        <div class="month-section">
+                            <div class="month-header">${month}</div>
+                            <div class="holiday-grid">
+                    `;
+
+                    holidaysByMonth[index].forEach(holiday => {
+                        const date = new Date(holiday.holidayDate);
+                        const day = date.getDate();
+                        const monthShort = date.toLocaleDateString('en-IN', { month: 'short' });
+                        const weekday = date.toLocaleDateString('en-IN', { weekday: 'long' });
+                        const typeClass = holiday.holidayType.toLowerCase();
+
+                        html += `
+                            <div class="holiday-card ${typeClass}">
+                                <div class="holiday-date-info">
+                                    <div class="holiday-day-box">
+                                        <div class="holiday-day">${day}</div>
+                                        <div class="holiday-month">${monthShort}</div>
+                                    </div>
+                                    <div class="holiday-info">
+                                        <div class="holiday-title">${holiday.holidayName}</div>
+                                        <div class="holiday-weekday">${weekday}</div>
+                                    </div>
+                                </div>
+                                <span class="holiday-badge badge-${typeClass}">${holiday.holidayType}</span>
+                            </div>
+                        `;
+                    });
+
+                    html += '</div></div>';
+                }
+            });
+
+            $('#holidayList').html(html);
+        }
+    </script>
+}

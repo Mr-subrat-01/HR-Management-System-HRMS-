@@ -1,0 +1,290 @@
+<style>
+    .payslip-card,
+    .filter-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 20px var(--shadow-primary);
+        border: 1px solid var(--card-border);
+        margin-bottom: 24px;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: var(--text-label);
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .btn-action {
+        background: var(--primary-color);
+        color: var(--white);
+        border: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-action:hover {
+        background: var(--primary-dark);
+    }
+
+    .btn-outline {
+        background: var(--white);
+        color: var(--text-secondary);
+        border: 2px solid var(--border-color);
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-outline:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .table thead th {
+        background: var(--bg-gradient-1);
+        color: var(--text-primary);
+        font-weight: 600;
+        padding: 14px 12px;
+        font-size: 12px;
+        border-bottom: 2px solid var(--border-color);
+        text-transform: uppercase;
+    }
+
+    .table tbody td {
+        padding: 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 13px;
+    }
+
+    .table tbody tr:hover {
+        background-color: var(--bg-gradient-1);
+    }
+
+    .badge-status {
+        padding: 5px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .status-draft {
+        background-color: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-processed {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-locked {
+        background-color: #e5e7eb;
+        color: #374151;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-secondary);
+    }
+</style>
+
+<div class="page-actions">
+    <h4>My Payslips</h4>
+    <div class="action-buttons">
+        <a class="btn btn-outline" href="@Url.Action("Index", "Payroll")">
+            <i class="fas fa-arrow-left me-2"></i>Back to Payroll
+        </a>
+    </div>
+</div>
+
+<div class="filter-card">
+    <h5 class="mb-3">
+        <i class="fas fa-filter me-2"></i>Filter Payslips
+    </h5>
+    <div class="filter-grid">
+        <div class="form-group">
+            <label>Payroll Month</label>
+            <select class="form-select" id="filterMonth"></select>
+        </div>
+        <div class="form-group">
+            <label>Payroll Year</label>
+            <input type="number" class="form-control" id="filterYear" min="2000" max="2100" />
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn-action" onclick="loadPayslips()">
+            <i class="fas fa-search me-2"></i>Load Payslips
+        </button>
+        <button class="btn-outline" onclick="resetFilters()">
+            <i class="fas fa-redo me-2"></i>Reset
+        </button>
+    </div>
+</div>
+
+<div class="payslip-card">
+    <div class="table-responsive">
+        <table class="table table-hover" id="payslipTable">
+            <thead>
+                <tr>
+                    <th>Period</th>
+                    <th>Gross</th>
+                    <th>PF</th>
+                    <th>ESI</th>
+                    <th>Prof. Tax</th>
+                    <th>LOP</th>
+                    <th>Work Days</th>
+                    <th>Other Ded.</th>
+                    <th>Total Ded.</th>
+                    <th>Net</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="payslipTableBody"></tbody>
+        </table>
+    </div>
+    <div id="payslipEmpty" class="empty-state" style="display: none;">
+        No payslips found for the selected period.
+    </div>
+    <div id="payslipLoading" class="empty-state">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p style="margin-top: 12px;">Loading payslips...</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            setupMonthOptions('#filterMonth');
+            const now = new Date();
+            $('#filterMonth').val(now.getMonth() + 1);
+            $('#filterYear').val(now.getFullYear());
+            loadPayslips();
+        });
+
+        function setupMonthOptions(selector) {
+            const months = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+            const select = $(selector);
+            select.empty();
+            months.forEach((m, i) => {
+                select.append(`<option value="${i + 1}">${m}</option>`);
+            });
+        }
+
+        function resetFilters() {
+            const now = new Date();
+            $('#filterMonth').val(now.getMonth() + 1);
+            $('#filterYear').val(now.getFullYear());
+            loadPayslips();
+        }
+
+        function loadPayslips() {
+            const month = parseInt($('#filterMonth').val(), 10);
+            const year = parseInt($('#filterYear').val(), 10);
+
+            $('#payslipLoading').show();
+            $('#payslipTable').hide();
+            $('#payslipEmpty').hide();
+
+            $.get('/api/PayrollApi/my', { month: month, year: year }, function (response) {
+                $('#payslipLoading').hide();
+                if (response.success) {
+                    renderPayslips(response.data || []);
+                } else {
+                    iziToast.error({ title: 'Error', message: response.message });
+                }
+            }).fail(function (xhr) {
+                $('#payslipLoading').hide();
+                const message = xhr.responseJSON?.message || 'Failed to load payslips';
+                iziToast.error({ title: 'Error', message: message });
+            });
+        }
+
+        function renderPayslips(rows) {
+            const body = $('#payslipTableBody');
+            body.empty();
+
+            if (!rows || rows.length === 0) {
+                $('#payslipTable').hide();
+                $('#payslipEmpty').show();
+                return;
+            }
+
+            rows.forEach(row => {
+                body.append(`
+                    <tr>
+                        <td>${formatPeriod(row.payrollMonth, row.payrollYear)}</td>
+                        <td>${formatAmount(row.grossSalary)}</td>
+                        <td>${formatAmount(row.pf)}</td>
+                        <td>${formatAmount(row.esi)}</td>
+                        <td>${formatAmount(row.professionalTax)}</td>
+                        <td>${formatAmount(row.lop)}</td>
+                        <td>${row.totalWorkingDays ?? '-'}</td>
+                        <td>${formatAmount(row.otherDeductions)}</td>
+                        <td>${formatAmount(row.totalDeductions)}</td>
+                        <td><strong>${formatAmount(row.netSalary)}</strong></td>
+                        <td>${statusBadge(row.status)}</td>
+                    </tr>
+                `);
+            });
+
+            $('#payslipEmpty').hide();
+            $('#payslipTable').show();
+        }
+
+        function formatPeriod(month, year) {
+            const months = [
+                'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+            ];
+            return `${months[month - 1]} ${year}`;
+        }
+
+        function formatAmount(value) {
+            const num = Number(value || 0);
+            return num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function statusBadge(status) {
+            const normalized = (status || '').toLowerCase();
+            if (normalized === 'draft') return '<span class="badge-status status-draft">Draft</span>';
+            if (normalized === 'processed') return '<span class="badge-status status-processed">Processed</span>';
+            if (normalized === 'locked') return '<span class="badge-status status-locked">Locked</span>';
+            return '<span class="badge-status status-locked">-</span>';
+        }
+    </script>
+}

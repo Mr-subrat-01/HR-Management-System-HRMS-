@@ -1,0 +1,339 @@
+﻿@section Styles{
+    <link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+}
+<div class="profile-container">
+    <form id="profileForm" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="profile-card">
+            <div class="card-header">
+                <h5><i class="fas fa-user"></i> Personal Information</h5>
+                <span class="badge-readonly">Read Only</span>
+            </div>
+            <div class="card-body">
+                <div class="profile-grid">
+                    <!-- <div class="profile-field readonly hidden">
+                        <label class="field-label">Employee ID</label>
+                        <div class="field-value" id="employeeId">Loading...</div>
+                    </div> -->
+                    <div class="profile-field readonly">
+                        <label class="field-label">Full Name</label>
+                        <div class="field-value" id="employeeName">Loading...</div>
+                    </div>
+                    <div class="profile-field readonly">
+                        <label class="field-label">Email Address</label>
+                        <div class="field-value" id="employeeEmail">Loading...</div>
+                    </div>
+                    <div class="profile-field editable">
+                        <label class="field-label">Phone Number <span class="badge-editable">Editable</span></label>
+                        <div class="field-input">
+                            <i class="fas fa-phone field-icon"></i>
+                            <input type="tel" id="phone" name="Phone" class="form-input" placeholder="Enter phone number" maxlength="50" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <div class="card-header">
+                <h5><i class="fas fa-briefcase"></i> Employment Details</h5>
+                <span class="badge-readonly">Read Only</span>
+            </div>
+            <div class="card-body">
+                <div class="profile-grid">
+                    <div class="profile-field readonly">
+                        <label class="field-label">Department</label>
+                        <div class="field-value" id="department">Loading...</div>
+                    </div>
+                    <div class="profile-field readonly">
+                        <label class="field-label">Designation</label>
+                        <div class="field-value" id="designation">Loading...</div>
+                    </div>
+                    <div class="profile-field readonly">
+                        <label class="field-label">Joining Date</label>
+                        <div class="field-value" id="joiningDate">Loading...</div>
+                    </div>
+                    <div class="profile-field readonly">
+                        <label class="field-label">Employment Type</label>
+                        <div class="field-value">
+                            <span class="badge-status" id="employmentType">Loading...</span>
+                        </div>
+                    </div>
+                    <div class="profile-field readonly">
+                        <label class="field-label">Status</label>
+                        <div class="field-value">
+                            <span class="badge-status active" id="status">Loading...</span>
+                        </div>
+                    </div>
+                    <div class="profile-field readonly">
+                        <label class="field-label">Reporting Manager</label>
+                        <div class="field-value" id="reportingManager">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <div class="card-header">
+                <h5><i class="fas fa-building-columns"></i> Bank & Financial Details</h5>
+                <span class="badge-editable">Editable</span>
+            </div>
+            <div class="card-body">
+                <div class="profile-grid">
+                    <div class="profile-field editable">
+                        <label class="field-label">Bank Name</label>
+                        <div class="field-input">
+                            <i class="fas fa-building-columns field-icon"></i>
+                            <input type="text" id="bankName" name="BankName" class="form-input" placeholder="Enter bank name" maxlength="100" />
+                        </div>
+                    </div>
+                    <div class="profile-field editable">
+                        <label class="field-label">Account Number</label>
+                        <div class="field-input">
+                            <i class="fas fa-hashtag field-icon"></i>
+                            <input type="text" id="accountNumber" name="BankAccountNumber" class="form-input" placeholder="Enter account number" maxlength="50" />
+                        </div>
+                    </div>
+                    <div class="profile-field editable">
+                        <label class="field-label">IFSC Code</label>
+                        <div class="field-input">
+                            <i class="fas fa-hashtag field-icon"></i>
+                            <input 
+                                class="form-input"
+                                type="text" 
+                                id="ifsc" 
+                                name="ifsc" 
+                                maxlength="11" 
+                                pattern="^[A-Z]{4}0[A-Z0-9]{6}$" 
+                                placeholder="Enter IFSC code (e.g., SBIN0001234)" 
+                                oninput="this.value = this.value.toUpperCase()">
+                        </div>
+                    </div>
+                    <div class="profile-field editable">
+                        <label class="field-label">PAN Number</label>
+                        <div class="field-input">
+                            <i class="fas fa-id-card field-icon"></i>
+                            <input type="text" id="panNumber" name="PanNumber" class="form-input" placeholder="Enter PAN number" maxlength="10" style="text-transform: uppercase;" />
+                        </div>
+                    </div>
+                    <div class="profile-field editable">
+                        <label class="field-label">Aadhaar Number</label>
+                        <div class="field-input">
+                            <i class="fas fa-id-card-clip field-icon"></i>
+                            <input type="text" id="aadhaarNumber" name="AadhaarNumber" class="form-input" placeholder="Enter Aadhaar number" maxlength="14" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <div class="card-header">
+                <h5><i class="fas fa-file-lines"></i> Documents</h5>
+                <span class="badge-info">Select files (Max 5MB each)</span>
+            </div>
+            <div class="card-body">
+                <div class="documents-grid-clean">
+                    
+                    <div class="doc-card" id="aadhaarCard">
+                        <div class="doc-header">
+                            <div class="doc-icon aadhaar">
+                                <i class="fas fa-id-card-clip"></i>
+                            </div>
+                            <div class="doc-info">
+                                <h6 class="doc-title">Aadhaar Card</h6>
+                                <p class="doc-subtitle" id="aadhaarStatus">Not uploaded</p>
+                            </div>
+                        </div>
+                        <div class="doc-action">
+                            <input type="file" id="aadhaarDoc" name="AadhaarDoc" accept=".pdf,.jpg,.jpeg,.png" class="file-input-hidden" data-doctype="aadhaar" data-card="aadhaarCard" data-status="aadhaarStatus" />
+                            <label for="aadhaarDoc" class="btn-upload">
+                                <i class="fas fa-cloud-arrow-up"></i> Choose File
+                            </label>
+                            <div class="doc-preview" id="aadhaarPreview" style="display: none;">
+                                <a href="#" target="_blank" class="doc-view" id="aadhaarLink">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-card" id="panCard">
+                        <div class="doc-header">
+                            <div class="doc-icon pan">
+                                <i class="fas fa-id-card"></i>
+                            </div>
+                            <div class="doc-info">
+                                <h6 class="doc-title">PAN Card</h6>
+                                <p class="doc-subtitle" id="panStatus">Not uploaded</p>
+                            </div>
+                        </div>
+                        <div class="doc-action">
+                            <input type="file" id="panDoc" name="PanDoc" accept=".pdf,.jpg,.jpeg,.png" class="file-input-hidden" data-doctype="pan" data-card="panCard" data-status="panStatus" />
+                            <label for="panDoc" class="btn-upload">
+                                <i class="fas fa-cloud-arrow-up"></i> Choose File
+                            </label>
+                            <div class="doc-preview" id="panPreview" style="display: none;">
+                                <a href="#" target="_blank" class="doc-view" id="panLink">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-card" id="bankPassbookCard">
+                        <div class="doc-header">
+                            <div class="doc-icon bank">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="doc-info">
+                                <h6 class="doc-title">Bank Passbook</h6>
+                                <p class="doc-subtitle" id="bankPassbookStatus">Not uploaded</p>
+                            </div>
+                        </div>
+                        <div class="doc-action">
+                            <input type="file" id="bankPassbookDoc" name="BankPassbookDoc" accept=".pdf,.jpg,.jpeg,.png" class="file-input-hidden" data-doctype="bankpassbook" data-card="bankPassbookCard" data-status="bankPassbookStatus" />
+                            <label for="bankPassbookDoc" class="btn-upload">
+                                <i class="fas fa-cloud-arrow-up"></i> Choose File
+                            </label>
+                            <div class="doc-preview" id="bankPassbookPreview" style="display: none;">
+                                <a href="#" target="_blank" class="doc-view" id="bankPassbookLink">
+                                    <i class="fas fa-eye"></i>View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-card" id="passportCard">
+                        <div class="doc-header">
+                            <div class="doc-icon passport">
+                                <i class="fas fa-passport"></i>
+                            </div>
+                            <div class="doc-info">
+                                <h6 class="doc-title">Passport</h6>
+                                <p class="doc-subtitle" id="passportStatus">Not uploaded</p>
+                            </div>
+                        </div>
+                        <div class="doc-action">
+                            <input type="file" id="passportDoc" name="PassportDoc" accept=".pdf,.jpg,.jpeg,.png" class="file-input-hidden" data-doctype="passport" data-card="passportCard" data-status="passportStatus" />
+                            <label for="passportDoc" class="btn-upload">
+                                <i class="fas fa-cloud-arrow-up"></i> Choose File
+                            </label>
+                            <div class="doc-preview" id="passportPreview" style="display: none;">
+                                <a href="#" target="_blank" class="doc-view" id="passportLink">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-card" id="drivingLicenseCard">
+                        <div class="doc-header">
+                            <div class="doc-icon license">
+                                <i class="fas fa-car"></i>
+                            </div>
+                            <div class="doc-info">
+                                <h6 class="doc-title">Driving License</h6>
+                                <p class="doc-subtitle" id="drivingLicenseStatus">Not uploaded</p>
+                            </div>
+                        </div>
+                        <div class="doc-action">
+                            <input type="file" id="drivingLicenseDoc" name="DrivingLicenseDoc" accept=".pdf,.jpg,.jpeg,.png" class="file-input-hidden" data-doctype="drivinglicense" data-card="drivingLicenseCard" data-status="drivingLicenseStatus" />
+                            <label for="drivingLicenseDoc" class="btn-upload">
+                                <i class="fas fa-cloud-arrow-up"></i> Choose File
+                            </label>
+                            <div class="doc-preview" id="drivingLicensePreview" style="display: none;">
+                                <a href="#" target="_blank" class="doc-view" id="drivingLicenseLink">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-card" id="educationCard">
+                        <div class="doc-header">
+                            <div class="doc-icon education">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="doc-info">
+                                <h6 class="doc-title">Educational Certificate</h6>
+                                <p class="doc-subtitle" id="educationStatus">Not uploaded</p>
+                            </div>
+                        </div>
+                        <div class="doc-action">
+                            <input type="file" id="educationDoc" name="EducationDoc" accept=".pdf,.jpg,.jpeg,.png" class="file-input-hidden" data-doctype="education" data-card="educationCard" data-status="educationStatus" />
+                            <label for="educationDoc" class="btn-upload">
+                                <i class="fas fa-cloud-arrow-up"></i> Choose File
+                            </label>
+                            <div class="doc-preview" id="educationPreview" style="display: none;">
+                                <a href="#" target="_blank" class="doc-view" id="educationLink">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-card" id="resumeCard">
+                        <div class="doc-header">
+                            <div class="doc-icon resume">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="doc-info">
+                                <h6 class="doc-title">Resume/CV</h6>
+                                <p class="doc-subtitle" id="resumeStatus">Not uploaded</p>
+                            </div>
+                        </div>
+                        <div class="doc-action">
+                            <input type="file" id="resumeDoc" name="ResumeDoc" accept=".pdf,.doc,.docx" class="file-input-hidden" data-doctype="resume" data-card="resumeCard" data-status="resumeStatus" />
+                            <label for="resumeDoc" class="btn-upload">
+                                <i class="fas fa-cloud-arrow-up"></i> Choose File
+                            </label>
+                            <div class="doc-preview" id="resumePreview" style="display: none;">
+                                <a href="#" target="_blank" class="doc-view" id="resumeLink">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-card" id="otherCard">
+                        <div class="doc-header">
+                            <div class="doc-icon other">
+                                <i class="fas fa-folder"></i>
+                            </div>
+                            <div class="doc-info">
+                                <h6 class="doc-title">Other Documents</h6>
+                                <p class="doc-subtitle" id="otherStatus">Not uploaded</p>
+                            </div>
+                        </div>
+                        <div class="doc-action">
+                            <input type="file" id="otherDoc" name="OtherDoc" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="file-input-hidden" data-doctype="other" data-card="otherCard" data-status="otherStatus" />
+                            <label for="otherDoc" class="btn-upload">
+                                <i class="fas fa-cloud-arrow-up"></i> Choose File
+                            </label>
+                            <div class="doc-preview" id="otherPreview" style="display: none;">
+                                <a href="#" target="_blank" class="doc-view" id="otherLink">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <button type="button" class="btn-secondary" id="resetBtn">
+                <i class="fas fa-rotate-right"></i> Reset
+            </button>
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+@section Scripts{
+    <script src="~/js/profile.js" asp-append-version="true"></script>
+}

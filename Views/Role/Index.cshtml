@@ -1,0 +1,336 @@
+﻿@{
+    ViewData["Title"] = "Roles";
+}
+<style>
+   
+
+    .role-card {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        border: 1px solid var(--border-color);
+        margin-bottom: 30px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+        .table thead th {
+            background-color: var(--bg-gradient-1);
+            color: var(--text-primary);
+            font-weight: 600;
+            padding: 15px 12px;
+            font-size: 13px;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .table tbody td {
+            /* padding: 15px 12px; */
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table tbody tr:hover {
+            background-color: var(--bg-gradient-1);
+        }
+
+    .role-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .role-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .role-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .role-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 15px;
+    }
+
+    .role-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+    .badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .badge-active {
+        background-color: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-inactive {
+        background-color: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-count {
+        background-color: #dbeafe;
+        color: #1e40af;
+        padding: 6px 14px;
+        font-size: 14px;
+    }
+    .status-toggle {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 26px;
+    }
+
+        .status-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 34px;
+    }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+    .status-toggle input:checked + .toggle-slider {
+        background-color: #10b981;
+    }
+
+        .status-toggle input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+    .status-toggle input:disabled + .toggle-slider {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+
+    @@media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .role-card {
+            padding: 15px;
+        }
+    }
+</style>
+<div class="page-actions">
+    <h4>System Roles</h4>
+</div>
+<div class="role-card">
+    <div class="table-responsive">
+        <table class="table table-hover" id="roleTable">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">#</th>
+                    <th>Role Name</th>
+                    <th style="text-align: center;">Users</th>
+                    <th style="text-align: center;">Status</th>
+                </tr>
+            </thead>
+            <tbody id="roleTableBody">
+            </tbody>
+        </table>
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <i class="fas fa-user-shield"></i>
+            <h5>No Roles Found</h5>
+            <p>No roles available in the system</p>
+        </div>
+        <div id="loadingState" class="empty-state">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p style="margin-top: 15px;">Loading roles...</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadRoles();
+        });
+
+        function loadRoles() {
+            $('#loadingState').show();
+            $('#roleTable').hide();
+            $('#emptyState').hide();
+
+            $.get('/api/RoleApi/getall', function(response) {
+                $('#loadingState').hide();
+
+                if (response.success) {
+                    renderRoles(response.data);
+                } else {
+                    iziToast.error({ title: 'Error', message: response.message });
+                }
+            }).fail(function() {
+                $('#loadingState').hide();
+                iziToast.error({ title: 'Error', message: 'Failed to load roles' });
+            });
+        }
+
+        function renderRoles(roles) {
+            let tbody = $('#roleTableBody');
+            tbody.empty();
+
+            if (roles.length === 0) {
+                $('#roleTable').hide();
+                $('#emptyState').show();
+                return;
+            }
+
+            $('#roleTable').show();
+            $('#emptyState').hide();
+
+            roles.forEach((role, index) => {
+                let roleIcon = getRoleIcon(role.name);
+                let checked = role.isActive ? 'checked' : '';
+
+                let isHRAdmin = role.name.toLowerCase().trim() === 'hr admin';
+                let disabled = isHRAdmin ? 'disabled' : '';
+                let disabledClass = isHRAdmin ? 'style="opacity: 0.6; cursor: not-allowed;"' : '';
+
+                let statusCell = '';
+                if (isHRAdmin) {
+                    statusCell = `
+                        <label class="status-toggle" ${disabledClass} title="HR Admin status cannot be changed">
+                            <input type="checkbox" ${checked} disabled>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    `;
+                } else {
+                    statusCell = `
+                        <label class="status-toggle">
+                            <input type="checkbox" ${checked} onchange="toggleStatus(${role.id}, this)" data-role-id="${role.id}">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    `;
+                }
+
+                let row = `
+                    <tr>
+                        <td><strong>${index + 1}</strong></td>
+                        <td>
+                            <div class="role-info">
+                                <div class="role-icon">
+                                    <i class="${roleIcon}"></i>
+                                </div>
+                                <div class="role-details">
+                                    <span class="role-name">${role.name} ${isHRAdmin ? '(Protected)' : ''}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: center;">
+                            <span class="badge badge-count">
+                                <i class="fas fa-users"></i> ${role.userCount} ${role.userCount === 1 ? 'User' : 'Users'}
+                            </span>
+                        </td>
+                        <td style="text-align: center;">
+                            ${statusCell}
+                        </td>
+                    </tr>
+                `;
+                tbody.append(row);
+            });
+        }
+
+        function getRoleIcon(roleName) {
+            const roleNameLower = roleName.toLowerCase();
+
+            if (roleNameLower.includes('admin')) {
+                return 'fas fa-user-shield';
+            } else if (roleNameLower.includes('manager')) {
+                return 'fas fa-user-tie';
+            } else if (roleNameLower.includes('hr')) {
+                return 'fas fa-user-friends';
+            } else if (roleNameLower.includes('employee')) {
+                return 'fas fa-user';
+            } else {
+                return 'fas fa-user-tag';
+            }
+        }
+
+        function toggleStatus(roleId, toggleElement) {
+            let isActive = $(toggleElement).is(':checked');
+            $(toggleElement).prop('disabled', true);
+            let data = {
+                id: roleId,
+                isActive: isActive
+            };
+            $.ajax({
+                url: '/api/RoleApi/updatestatus',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    if (response.success) {
+                        iziToast.success({
+                            title: 'Success',
+                            message: response.message
+                        });
+                        $(toggleElement).prop('disabled', false);
+                    } else {
+                        $(toggleElement).prop('checked', !isActive);
+                        $(toggleElement).prop('disabled', false);
+                        iziToast.error({
+                            title: 'Error',
+                            message: response.message
+                        });
+                    }
+                },
+                error: function() {
+                    $(toggleElement).prop('checked', !isActive);
+                    $(toggleElement).prop('disabled', false);
+                    iziToast.error({
+                        title: 'Error',
+                        message: 'Failed to update role status'
+                    });
+                }
+            });
+        }
+    </script>
+}

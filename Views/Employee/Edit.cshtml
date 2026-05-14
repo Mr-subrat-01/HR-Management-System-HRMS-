@@ -1,0 +1,686 @@
+﻿@{
+    ViewData["Title"] = "Edit Employee";
+    var employeeId = ViewBag.EmployeeId;
+}
+
+<style>
+    .edit-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .edit-card {
+        background: var(--white);
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        border: 1px solid var(--border-color);
+        margin-bottom: 30px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+        .page-header h4 {
+            margin: 0;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-label);
+        margin-bottom: 8px;
+        font-size: 14px;
+        display: block;
+    }
+
+        .form-label.required::after {
+            content: ' *';
+            color: #dc2626;
+        }
+
+    .form-control, .form-select {
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px 15px;
+        width: 100%;
+        font-size: 14px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--focus-ring);
+            outline: none;
+        }
+
+        .form-control:disabled, .form-select:disabled {
+            background-color: var(--bg-gradient-1);
+            cursor: not-allowed;
+        }
+
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 2px solid var(--border-color);
+        gap: 10px;
+    }
+
+    .btn-secondary {
+        background: var(--white);
+        border: 2px solid var(--border-color);
+        color: var(--text-label);
+    }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+    .loading-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-secondary);
+    }
+
+    .leave-balance-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    .leave-balance-table th,
+    .leave-balance-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-color);
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .leave-balance-table thead th {
+        background-color: var(--bg-gradient-1);
+        font-size: 13px;
+        text-transform: uppercase;
+    }
+
+    .leave-balance-empty {
+        padding: 12px 0;
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    @@media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .edit-card {
+            padding: 15px;
+        }
+    }
+</style>
+
+<div class="edit-container">
+    <div class="page-header">
+        <h4>Edit Employee</h4>
+        <button class="btn btn-outline" onclick="goBack()">
+            <i class="fas fa-arrow-left"></i> Back
+        </button>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="loading-state">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p style="margin-top: 15px;">Loading employee data...</p>
+    </div>
+
+    <!-- Edit Form -->
+    <div id="editForm" style="display: none;">
+        <form id="employeeForm">
+            <input type="hidden" id="employeeId" value="@employeeId">
+
+            <!-- User Account -->
+            <div class="edit-card">
+                <h3 class="section-title">
+                    <i class="fas fa-user-shield"></i>
+                    User Account
+                </h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username" class="form-label required">Username</label>
+                        <input type="text" class="form-control" id="username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="roleId" class="form-label required">Role</label>
+                        <select class="form-select" id="roleId" required>
+                            <option value="">Select Role</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personal Information -->
+            <div class="edit-card">
+                <h3 class="section-title">
+                    <i class="fas fa-user"></i>
+                    Personal Information
+                </h3>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="name" class="form-label required">Full Name</label>
+                        <input type="text" class="form-control" id="name" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email" class="form-label required">Email</label>
+                        <input type="email" class="form-control" id="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="phone">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="panNumber" class="form-label">PAN Number</label>
+                        <input type="text" class="form-control" id="panNumber" maxlength="10">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="aadhaarNumber" class="form-label">Aadhaar Number</label>
+                        <input type="text" class="form-control" id="aadhaarNumber" maxlength="12">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employment Details -->
+            <div class="edit-card">
+                <h3 class="section-title">
+                    <i class="fas fa-briefcase"></i>
+                    Employment Details
+                </h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="departmentId" class="form-label required">Department</label>
+                        <select class="form-select" id="departmentId" required>
+                            <option value="">Select Department</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="designationId" class="form-label required">Designation</label>
+                        <select class="form-select" id="designationId" required disabled>
+                            <option value="">Select Department First</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reportingManagerId" class="form-label">Reporting Manager</label>
+                        <select class="form-select" id="reportingManagerId">
+                            <option value="">Select Manager</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employmentType" class="form-label">Employment Type</label>
+                        <select class="form-select" id="employmentType">
+                            <option value="">Select Type</option>
+                            <option value="Permanent">Permanent</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Temporary">Temporary</option>
+                            <option value="Intern">Intern</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="joiningDate" class="form-label">Joining Date</label>
+                        <input type="date" class="form-control" id="joiningDate">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banking -->
+            <div class="edit-card">
+                <h3 class="section-title">
+                    <i class="fas fa-rupee-sign"></i>
+                    Banking
+                </h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bankName" class="form-label">Bank Name</label>
+                        <input type="text" class="form-control" id="bankName">
+                    </div>
+                    <div class="form-group">
+                        <label for="ifsc" class="form-label">IFSC</label>
+                        <input type="text" class="form-control" id="ifsc" maxlength="11">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bankAccountNumber" class="form-label">Bank Account Number</label>
+                        <input type="text" class="form-control" id="bankAccountNumber">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leave Balance -->
+            <div class="edit-card">
+                <h3 class="section-title">
+                    <i class="fas fa-briefcase"></i>
+                    Leave Balance
+                </h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="leaveFinancialYear" class="form-label required">Financial Year</label>
+                        <select class="form-select" id="leaveFinancialYear" required>
+                            <option value="">Select Financial Year</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <table class="leave-balance-table" id="leaveBalanceTable">
+                        <thead>
+                            <tr>
+                                <th>Leave Type</th>
+                                <th style="width: 220px;">Allocated</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaveBalanceTableBody"></tbody>
+                    </table>
+                    <div id="leaveBalanceEmpty" class="leave-balance-empty" style="display: none;">
+                        No active leave balance settings found for the selected year.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="goBack()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" class="btn btn-primary" id="saveBtn" onclick="saveEmployee()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let employeeId = '@employeeId';
+        let currentEmployee = null;
+
+        $(document).ready(function() {
+            loadDropdowns();
+            loadEmployeeData();
+            loadLeaveBalanceYears();
+
+            // Department change - load designations
+            $('#departmentId').change(function() {
+                const departmentId = $(this).val();
+                if (departmentId) {
+                    loadDesignations(departmentId);
+                } else {
+                    $('#designationId').html('<option value="">Select Department First</option>').prop('disabled', true);
+                }
+            });
+
+            // Role change - load managers
+            $('#roleId').change(function() {
+                const roleId = $(this).val();
+                if (roleId) {
+                    loadManagers(roleId);
+                }
+            });
+
+            $('#leaveFinancialYear').change(function() {
+                const year = $(this).val();
+                if (year) {
+                    loadLeaveBalances(year);
+                } else {
+                    renderLeaveBalanceRows([]);
+                }
+            });
+        });
+
+        function loadDropdowns() {
+            $.get('/api/EmployeeApi/getdropdowns', function(response) {
+                if (response.success) {
+                    // Load departments
+                    response.data.departments.forEach(dept => {
+                        $('#departmentId').append(`<option value="${dept.id}">${dept.name}</option>`);
+                    });
+                    response.data.roles.forEach(role=>{
+                        $('#roleId').append(`<option value="${role.id}">${role.name}</option>`);
+                    });
+                    // $.get('/api/RoleApi/getall', function(roleResponse) {
+                    //     if (roleResponse.success) {
+                    //         roleResponse.data.forEach(role => {
+                    //             if (role.isActive) {
+                    //                 
+                    //             }
+                    //         });
+                    //     }
+                    // });
+                }
+            });
+        }
+
+        function loadDesignations(departmentId) {
+            $('#designationId').html('<option value="">Loading...</option>').prop('disabled', true);
+
+            $.get('/api/EmployeeApi/getdesignations/' + departmentId, function(response) {
+                $('#designationId').html('<option value="">Select Designation</option>');
+
+                if (response.success && response.data.length > 0) {
+                    response.data.forEach(desig => {
+                        $('#designationId').append(`<option value="${desig.id}">${desig.name}</option>`);
+                    });
+                    $('#designationId').prop('disabled', false);
+
+                    // Restore selected designation if available
+                    if (currentEmployee && currentEmployee.designationId) {
+                        $('#designationId').val(currentEmployee.designationId);
+                    }
+                } else {
+                    $('#designationId').html('<option value="">No designations available</option>');
+                }
+            });
+        }
+
+        function loadManagers(roleId) {
+            $.get('/api/EmployeeApi/getmanagers/' + roleId, function(response) {
+                $('#reportingManagerId').html('<option value="">Select Manager</option>');
+
+                if (response.success && response.data.length > 0) {
+                    response.data.forEach(manager => {
+                        $('#reportingManagerId').append(
+                            `<option value="${manager.id}">${manager.name} (${manager.role})</option>`
+                        );
+                    });
+
+                    // Restore selected manager
+                    if (currentEmployee && currentEmployee.reportingManagerId) {
+                        $('#reportingManagerId').val(currentEmployee.reportingManagerId);
+                    }
+                }
+            });
+        }
+        function loadEmployeeData() {
+            $.get('/api/EmployeeApi/isprotected/' + employeeId, function(protectedResponse) {
+                if (protectedResponse.success && protectedResponse.data.isProtected) {
+                    $('#loadingState').hide();
+                    iziToast.error({
+                        title: 'Access Denied',
+                        message: 'Default HR Admin employee cannot be edited'
+                    });
+                    setTimeout(() => goBack(), 2000);
+                    return;
+                }
+
+                $.get('/api/EmployeeApi/getbyid/' + employeeId, function(response) {
+                    $('#loadingState').hide();
+
+                    if (response.success) {
+                        currentEmployee = response.data;
+                        populateForm(response.data);
+                        $('#editForm').fadeIn();
+                    } else {
+                        iziToast.error({ title: 'Error', message: response.message });
+                        setTimeout(() => goBack(), 2000);
+                    }
+                }).fail(function() {
+                    $('#loadingState').hide();
+                    iziToast.error({ title: 'Error', message: 'Failed to load employee data' });
+                    setTimeout(() => goBack(), 2000);
+                });
+            });
+        }
+
+
+        function populateForm(emp) {
+            // User Account
+            $('#username').val(emp.username);
+            $('#roleId').val(emp.currentRoleId);
+
+            // setTimeout(() => {
+            //     $.get('/api/RoleApi/getall', function(response) {
+            //         if (response.success) {
+            //             let role = response.data.find(r => r.name === emp.role);
+            //             if (role) {
+            //                 loadManagers(role.id);
+            //             }
+            //         }
+            //     });
+            // }, 500);
+
+            // Personal Information
+            $('#name').val(emp.name);
+            $('#email').val(emp.email);
+            $('#phone').val(emp.phone);
+            $('#panNumber').val(emp.panNumber);
+            $('#aadhaarNumber').val(emp.aadhaarNumber);
+
+            // Employment Details
+            $('#departmentId').val(emp.departmentId);
+            loadDesignations(emp.departmentId);
+
+            $('#employmentType').val(emp.employmentType);
+
+            if (emp.joiningDate) {
+                $('#joiningDate').val(emp.joiningDate.split('T')[0]);
+            }
+
+            // Banking
+            $('#bankName').val(emp.bankName);
+            $('#bankAccountNumber').val(emp.bankAccountNumber);
+            $('#ifsc').val(emp.ifsc);
+        }
+
+        function saveEmployee() {
+            // Validate required fields
+            if (!$('#username').val() || !$('#roleId').val() || !$('#name').val() ||
+                !$('#email').val() || !$('#departmentId').val() ||
+                !$('#designationId').val()) {
+                iziToast.warning({
+                    title: 'Validation',
+                    message: 'Please fill all required fields'
+                });
+                return;
+            }
+
+            const leaveBalances = collectLeaveBalances();
+            const data = {
+                id: employeeId,
+                username: $('#username').val(),
+                roleId: parseInt($('#roleId').val()),
+                name: $('#name').val(),
+                email: $('#email').val(),
+                phone: $('#phone').val(),
+                departmentId: parseInt($('#departmentId').val()),
+                designationId: parseInt($('#designationId').val()),
+                reportingManagerId: $('#reportingManagerId').val() || null,
+                joiningDate: $('#joiningDate').val() || null,
+                employmentType: $('#employmentType').val(),
+                panNumber: $('#panNumber').val(),
+                aadhaarNumber: $('#aadhaarNumber').val(),
+                bankAccountNumber: $('#bankAccountNumber').val(),
+                bankName: $('#bankName').val(),
+                ifsc: $('#ifsc').val(),
+                leaveBalances: leaveBalances
+            };
+
+            const saveBtn = $('#saveBtn')[0];
+            disableButton(saveBtn, 'Saving...');
+
+            $.ajax({
+                url: '/api/EmployeeApi/update',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    if (response.success) {
+                        iziToast.success({
+                            title: 'Success',
+                            message: response.message
+                        });
+                        setTimeout(() => {
+                            window.location.href = '@Url.Action("Details", "Employee")/' + employeeId;
+                        }, 1500);
+                    } else {
+                        enableButton(saveBtn);
+                        iziToast.error({
+                            title: 'Error',
+                            message: response.message
+                        });
+                    }
+                },
+                error: function() {
+                    enableButton(saveBtn);
+                    iziToast.error({
+                        title: 'Error',
+                        message: 'An error occurred while updating employee'
+                    });
+                }
+            });
+        }
+
+        function goBack() {
+            window.location.href = '@Url.Action("Details", "Employee")/' + employeeId;
+        }
+
+        function loadLeaveBalanceYears() {
+            $('#leaveFinancialYear').html('<option value="">Loading...</option>');
+            $.get('/api/EmployeeApi/leave-balance-years', { employeeId: employeeId }, function(response) {
+                $('#leaveFinancialYear').html('<option value="">Select Financial Year</option>');
+                if (response.success && response.data.length > 0) {
+                    response.data.forEach(year => {
+                        $('#leaveFinancialYear').append(`<option value="${year}">${year}</option>`);
+                    });
+                    $('#leaveFinancialYear').val(response.data[0]).trigger('change');
+                } else {
+                    $('#leaveBalanceEmpty').show();
+                    $('#leaveBalanceTable').hide();
+                }
+            }).fail(function() {
+                $('#leaveFinancialYear').html('<option value="">Select Financial Year</option>');
+                iziToast.error({ title: 'Error', message: 'Failed to load leave balance years' });
+            });
+        }
+
+        function loadLeaveBalances(financialYear) {
+            $.get(`/api/EmployeeApi/leave-balances/${employeeId}`, { financialYear: financialYear }, function(response) {
+                if (response.success) {
+                    renderLeaveBalanceRows(response.data || []);
+                }
+            }).fail(function() {
+                iziToast.error({ title: 'Error', message: 'Failed to load leave balances' });
+            });
+        }
+
+        function renderLeaveBalanceRows(rows) {
+            const body = $('#leaveBalanceTableBody');
+            body.empty();
+
+            if (!rows || rows.length === 0) {
+                $('#leaveBalanceTable').hide();
+                $('#leaveBalanceEmpty').show();
+                return;
+            }
+
+            rows.forEach(row => {
+                body.append(`
+                    <tr data-leave-type-id="${row.leaveTypeId}">
+                        <td>${row.leaveTypeName || ''} (${row.leaveTypeCode || ''})</td>
+                        <td>
+                            <input type="number" class="form-control leave-allocated" min="0" step="0.01" value="${row.allocated}">
+                        </td>
+                    </tr>
+                `);
+            });
+
+            $('#leaveBalanceEmpty').hide();
+            $('#leaveBalanceTable').show();
+        }
+
+        function collectLeaveBalances() {
+            const financialYear = $('#leaveFinancialYear').val();
+            const balances = [];
+
+            $('#leaveBalanceTableBody tr').each(function() {
+                const leaveTypeId = $(this).data('leave-type-id');
+                const allocated = parseFloat($(this).find('.leave-allocated').val());
+
+                if (!leaveTypeId || isNaN(allocated) || allocated < 0) {
+                    return;
+                }
+
+                balances.push({
+                    leaveTypeId: leaveTypeId,
+                    openingBalance: allocated,
+                    financialYear: financialYear
+                });
+            });
+
+            return balances;
+        }
+    </script>
+}

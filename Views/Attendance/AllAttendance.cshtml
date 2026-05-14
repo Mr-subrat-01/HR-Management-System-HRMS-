@@ -1,0 +1,508 @@
+﻿@{
+    ViewData["Title"] = "All Attendance";
+}
+
+<style>
+    .filter-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 4px 20px var(--shadow-primary);
+        border: 1px solid var(--card-border);
+        margin-bottom: 25px;
+    }
+
+    .attendance-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 4px 20px var(--shadow-primary);
+        border: 1px solid var(--card-border);
+    }
+
+    .filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: var(--text-label);
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px 15px;
+        transition: all 0.3s;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--focus-ring);
+        }
+
+    .btn-filter {
+        background: var(--primary-color);
+        color: var(--white);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+        .btn-filter:hover {
+            background: var(--primary-dark);
+        }
+
+    .btn-reset {
+        background: var(--white);
+        color: var(--text-secondary);
+        border: 2px solid var(--border-color);
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+        .btn-reset:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+    .table thead th {
+        background: var(--bg-gradient-1);
+        color: var(--text-primary);
+        font-weight: 600;
+        padding: 15px 12px;
+        font-size: 13px;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .table tbody td {
+        padding: 15px 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .table tbody tr:hover {
+        background: var(--bg-gradient-1);
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .page-btn {
+        padding: 8px 15px;
+        border: 2px solid var(--border-color);
+        background: var(--white);
+        color: var(--text-primary);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 500;
+    }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .page-btn.active {
+            background: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+    .page-info {
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    .action-btn {
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 13px;
+        margin: 0 2px;
+    }
+
+    .btn-edit {
+        background: var(--primary-color);
+        color: var(--white);
+    }
+
+        .btn-edit:hover {
+            background: var(--primary-dark);
+        }
+</style>
+
+<div class="filter-card">
+    <h5 class="mb-3">
+        <i class="fas fa-filter me-2"></i>Filters
+    </h5>
+
+    <div class="filter-row">
+        <div class="form-group">
+            <label>From Date</label>
+            <input type="date" class="form-control" id="fromDate" />
+        </div>
+
+        <div class="form-group">
+            <label>To Date</label>
+            <input type="date" class="form-control" id="toDate" />
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select class="form-select" id="statusFilter">
+                <option value="">All</option>
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+                <option value="HalfDay">Half Day</option>
+                <option value="Leave">Leave</option>
+                <option value="Holiday">Holiday</option>
+                <option value="WeekOff">Week Off</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Search</label>
+            <input type="text" class="form-control" id="searchTerm" placeholder="Name or Email" />
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button class="btn-filter" onclick="applyFilters()">
+            <i class="fas fa-search me-2"></i>Apply Filters
+        </button>
+        <button class="btn-reset" onclick="resetFilters()">
+            <i class="fas fa-redo me-2"></i>Reset
+        </button>
+    </div>
+</div>
+
+<div class="attendance-card">
+    <h5 class="mb-4">
+        <i class="fas fa-users me-2"></i>All Attendance Records
+    </h5>
+
+    <div class="table-responsive">
+        <table class="table table-hover" id="attendanceTable">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Date</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Work Duration</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="attendanceTableBody">
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination" id="paginationContainer">
+    </div>
+</div>
+
+<div class="modal fade" id="editStatusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Attendance Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editAttendanceId" />
+
+                <div class="form-group mb-3">
+                    <label>Status</label>
+                    <select class="form-select" id="editStatus">
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="HalfDay">Half Day</option>
+                        <option value="Leave">Leave</option>
+                        <option value="Holiday">Holiday</option>
+                        <option value="WeekOff">Week Off</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Remarks</label>
+                    <textarea class="form-control" id="editRemarks" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="updateStatus()">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentPage = 1;
+        let pageSize = 10;
+
+        $(document).ready(function() {
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today);
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+
+            $('#fromDate').val(formatDateForInput(thirtyDaysAgo));
+            $('#toDate').val(formatDateForInput(today));
+
+            loadAttendance();
+        });
+
+        function loadAttendance(page = 1) {
+            currentPage = page;
+
+            const fromDate = $('#fromDate').val();
+            const toDate = $('#toDate').val();
+            const status = $('#statusFilter').val();
+            const searchTerm = $('#searchTerm').val();
+
+            const params = new URLSearchParams({
+                fromDate: fromDate,
+                toDate: toDate,
+                page: currentPage,
+                pageSize: pageSize
+            });
+
+            if (status) params.append('status', status);
+            if (searchTerm) params.append('searchTerm', searchTerm);
+
+            $.ajax({
+                url: `/api/AttendanceApi/all-attendance?${params.toString()}`,
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        renderTable(response.data.data);
+                        renderPagination(response.data);
+                    }
+                },
+                error: function() {
+                    iziToast.error({
+                        title: 'Error',
+                        message: 'Failed to load attendance'
+                    });
+                }
+            });
+        }
+
+        function renderTable(data) {
+            const tbody = $('#attendanceTableBody');
+            tbody.empty();
+
+            if (data.length === 0) {
+                tbody.append(`
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">No records found</td>
+                    </tr>
+                `);
+                return;
+            }
+
+            data.forEach(function(item) {
+                tbody.append(`
+                    <tr>
+                        <td>
+                            <strong>${item.employeeName}</strong><br>
+                            <small class="text-muted">${item.employeeEmail}</small>
+                        </td>
+                        <td>${item.department || '-'}</td>
+                        <td>${formatDate(item.date)}</td>
+                        <td>${item.checkInTime ? formatTime(item.checkInTime) : '-'}</td>
+                        <td>${item.checkOutTime ? formatTime(item.checkOutTime) : '-'}</td>
+                        <td>${item.workDuration ? formatDuration(item.workDuration) : '-'}</td>
+                        <td>
+                            <span class="badge bg-${getStatusColor(item.status)}">
+                                ${item.status}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="action-btn btn-edit" onclick="openEditModal('${item.id}', '${item.status}', '${item.remarks || ''}')">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                        </td>
+                    </tr>
+                `);
+            });
+        }
+
+        function renderPagination(data) {
+            const container = $('#paginationContainer');
+            container.empty();
+
+            if (data.totalPages <= 1) return;
+
+            let html = '';
+
+            html += `
+                <button class="page-btn" ${data.page === 1 ? 'disabled' : ''}
+                    onclick="loadAttendance(${data.page - 1})">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            `;
+
+            for (let i = 1; i <= data.totalPages; i++) {
+                if (
+                    i === 1 ||
+                    i === data.totalPages ||
+                    (i >= data.page - 2 && i <= data.page + 2)
+                ) {
+                    html += `
+                        <button class="page-btn ${i === data.page ? 'active' : ''}"
+                            onclick="loadAttendance(${i})">
+                            ${i}
+                        </button>
+                    `;
+                } else if (i === data.page - 3 || i === data.page + 3) {
+                    html += '<span class="page-info">...</span>';
+                }
+            }
+
+            html += `
+                <button class="page-btn" ${data.page === data.totalPages ? 'disabled' : ''}
+                    onclick="loadAttendance(${data.page + 1})">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+
+            html += `
+                <span class="page-info">
+                    Showing ${((data.page - 1) * data.pageSize) + 1} -
+                    ${Math.min(data.page * data.pageSize, data.totalCount)} of ${data.totalCount}
+                </span>
+            `;
+
+            container.html(html);
+        }
+
+        function applyFilters() {
+            loadAttendance(1);
+        }
+
+        function resetFilters() {
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today);
+            thirtyDaysAgo.setDate(today.getDate() - 30);
+
+            $('#fromDate').val(formatDateForInput(thirtyDaysAgo));
+            $('#toDate').val(formatDateForInput(today));
+            $('#statusFilter').val('');
+            $('#searchTerm').val('');
+
+            loadAttendance(1);
+        }
+
+        function openEditModal(attendanceId, status, remarks) {
+            $('#editAttendanceId').val(attendanceId);
+            $('#editStatus').val(status);
+            $('#editRemarks').val(remarks);
+            $('#editStatusModal').modal('show');
+        }
+
+        function updateStatus() {
+            const attendanceId = $('#editAttendanceId').val();
+            const status = $('#editStatus').val();
+            const remarks = $('#editRemarks').val();
+
+            $.ajax({
+                url: '/api/AttendanceApi/update-status',
+                type: 'POST',
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    attendanceId: attendanceId,
+                    status: status,
+                    remarks: remarks
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        iziToast.success({
+                            title: 'Success',
+                            message: response.message
+                        });
+                        $('#editStatusModal').modal('hide');
+                        loadAttendance(currentPage);
+                    }
+                },
+                error: function(xhr) {
+                    iziToast.error({
+                        title: 'Error',
+                        message: xhr.responseJSON?.message || 'Failed to update status'
+                    });
+                }
+            });
+        }
+
+        function formatDateForInput(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatDuration(duration) {
+            const parts = duration.split(':');
+            return `${parts[0]}h ${parts[1]}m`;
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'Present': 'success',
+                'Absent': 'danger',
+                'HalfDay': 'warning',
+                'Leave': 'info',
+                'Holiday': 'secondary',
+                'WeekOff': 'secondary'
+            };
+            return colors[status] || 'secondary';
+        }
+    </script>
+}
+
+@Html.AntiForgeryToken()

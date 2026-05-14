@@ -1,0 +1,399 @@
+﻿<style>
+    .header-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .notification-filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 2px solid var(--border-color);
+        background: var(--white);
+        color: var(--text-secondary);
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 14px;
+    }
+
+    .filter-btn:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .filter-btn.active {
+        background: var(--primary-color);
+        color: var(--white);
+        border-color: var(--primary-color);
+    }
+
+    .bulk-actions {
+        display: flex;
+        gap: 8px;
+        border-left: 2px solid var(--border-color);
+        padding-left: 15px;
+    }
+
+    .bulk-btn {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 2px solid var(--border-color);
+        background: var(--white);
+        color: var(--text-secondary);
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .bulk-btn:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+        background: var(--bg-gradient-1);
+    }
+
+    .bulk-btn.mark-all-read:hover {
+        border-color: var(--primary-color);
+        color: var(--white);
+        background: var(--primary-color);
+    }
+
+    .bulk-btn.clear-all:hover {
+        border-color: var(--error-border);
+        color: var(--white);
+        background: var(--error-text);
+    }
+
+    .bulk-btn i {
+        font-size: 12px;
+    }
+
+    .notification-container {
+        background: var(--card-bg);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px var(--shadow-primary);
+        border: 1px solid var(--card-border);
+        overflow: hidden;
+    }
+
+    .notification-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .notification-item {
+        display: flex;
+        align-items: flex-start;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        background: var(--white);
+    }
+
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+
+    .notification-item:hover {
+        background: var(--bg-gradient-1);
+        transform: translateX(4px);
+    }
+
+    .notification-item.unread {
+        background: var(--bg-gradient-2);
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .notification-item.unread:hover {
+        background: var(--bg-gradient-3);
+    }
+
+    .notification-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+        margin-right: 16px;
+        background: var(--decorative-gradient-1);
+        color: var(--primary-color);
+        border: 2px solid var(--decorative-circle-border);
+    }
+
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notification-message {
+        font-size: 15px;
+        color: var(--text-primary);
+        margin: 0 0 8px 0;
+        line-height: 1.5;
+        font-weight: 500;
+    }
+
+    .notification-item.unread .notification-message {
+        font-weight: 600;
+        color: var(--primary-dark);
+    }
+
+    .notification-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .notification-time {
+        font-size: 13px;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .notification-time i {
+        font-size: 12px;
+        color: var(--icon-color);
+    }
+
+    .notification-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: var(--primary-color);
+        color: var(--white);
+    }
+
+    .notification-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 16px;
+    }
+
+    .action-icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid var(--border-light);
+        background: var(--white);
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .action-icon-btn:hover {
+        background: var(--bg-gradient-1);
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    .action-icon-btn.delete-btn:hover {
+        background: var(--error-bg-1);
+        color: var(--error-text);
+        border-color: var(--error-border);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: var(--text-secondary);
+    }
+
+    .empty-state i {
+        font-size: 80px;
+        color: var(--icon-color);
+        margin-bottom: 24px;
+        opacity: 0.5;
+    }
+
+    .empty-state h5 {
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .empty-state p {
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+
+    @@media (max-width: 992px) {
+        .bulk-actions {
+            border-left: none;
+            padding-left: 0;
+            width: 100%;
+        }
+
+        .bulk-btn {
+            flex: 1;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .notification-item {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .notification-actions {
+            margin-left: 0;
+            align-self: flex-end;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 18px;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+        .notification-filters {
+            width: 100%;
+        }
+
+        .filter-btn {
+            flex: 1;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="page-actions">
+    @Html.AntiForgeryToken()
+    <h4>
+        <i class="fas fa-bell"></i>
+        Notifications
+    </h4>
+    <div class="header-actions">
+        <div class="notification-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="unread">Unread</button>
+            <button class="filter-btn" data-filter="read">Read</button>
+        </div>
+        <div class="bulk-actions">
+            <button class="bulk-btn mark-all-read" onclick="markAllAsRead()">
+                <i class="fas fa-check-double"></i>
+                Mark All Read
+            </button>
+            <button class="bulk-btn clear-all" onclick="clearAllNotifications()">
+                <i class="fas fa-trash-alt"></i>
+                Clear All
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="notification-container">
+    <ul class="notification-list" id="notificationList">
+    </ul>
+
+    <div class="empty-state" id="emptyState" style="display: none;">
+        <i class="fas fa-bell-slash"></i>
+        <h5>No Notifications</h5>
+        <p>You're all caught up! Check back later for updates.</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const staticNotifications = [
+            {
+                id: '1',
+                message: 'Your profile update request has been approved by Team Manager.',
+                isRead: false,
+                createdOn: new Date(Date.now() - 5 * 60 * 1000),
+                relatedEntity: 'Approval',
+                relatedEntityId: 'abc123'
+            },
+            {
+                id: '2',
+                message: 'New employee John Doe has submitted a profile update request for your approval.',
+                isRead: false,
+                createdOn: new Date(Date.now() - 30 * 60 * 1000),
+                relatedEntity: 'ProfileUpdate',
+                relatedEntityId: 'def456'
+            },
+            {
+                id: '3',
+                message: 'Your leave request for 25th Jan has been approved.',
+                isRead: true,
+                createdOn: new Date(Date.now() - 2 * 60 * 60 * 1000),
+                relatedEntity: 'LeaveRequest',
+                relatedEntityId: 'ghi789'
+            },
+            {
+                id: '4',
+                message: 'System maintenance scheduled for tonight at 11 PM IST.',
+                isRead: false,
+                createdOn: new Date(Date.now() - 5 * 60 * 60 * 1000),
+                relatedEntity: 'System',
+                relatedEntityId: 'jkl012'
+            },
+            {
+                id: '5',
+                message: 'Your attendance correction request has been rejected. Please contact HR.',
+                isRead: true,
+                createdOn: new Date(Date.now() - 24 * 60 * 60 * 1000),
+                relatedEntity: 'Rejection',
+                relatedEntityId: 'mno345'
+            },
+            {
+                id: '6',
+                message: 'Reminder: Monthly performance review meeting tomorrow at 10 AM.',
+                isRead: true,
+                createdOn: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+                relatedEntity: 'System',
+                relatedEntityId: 'pqr678'
+            },
+            {
+                id: '7',
+                message: 'Sarah Williams has been added to your team.',
+                isRead: true,
+                createdOn: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+                relatedEntity: 'ProfileUpdate',
+                relatedEntityId: 'stu901'
+            },
+            {
+                id: '8',
+                message: 'Your document verification is pending. Please upload missing documents.',
+                isRead: true,
+                createdOn: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+                relatedEntity: 'ProfileUpdate',
+                relatedEntityId: 'vwx234'
+            }
+        ];
+    </script>
+    <script src="~/js/notification.js" asp-append-version="true"></script>
+}
